@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { BASE } from '@/lib/util';
+import { UpdateGuard } from '@/components/update-guard';
 
 export const metadata: Metadata = {
   title: { default: 'GÖNDAK Üye Paneli', template: '%s · GÖNDAK' },
@@ -15,7 +16,7 @@ export const viewport: Viewport = { themeColor: '#111111', width: 'device-width'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="tr">
-      <body>{children}</body>
+      <body>{children}<UpdateGuard /></body>
     </html>
   );
 }

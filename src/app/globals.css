@@ -555,3 +555,9 @@ div.danger-zone form { margin: 0; }
 .back-bar { min-height: 2.1rem; margin: -.4rem 0 .4rem; }
 .back-btn { padding-left: .5rem; font-weight: 650; }
 .back-btn:hover { background: var(--yellow-soft); }
+
+/* Güncelleme / hata bildirimi */
+.update-toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 1000; max-width: min(92vw, 520px);
+  background: var(--black); color: #fff; border-left: 6px solid var(--yellow); padding: .9rem 1.1rem; border-radius: 10px; font-weight: 600; box-shadow: 0 8px 30px rgba(0,0,0,.25); cursor: pointer; }
+.big-msg { text-align: center; padding: 2rem 1.2rem; }
+.big-msg .actions { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
