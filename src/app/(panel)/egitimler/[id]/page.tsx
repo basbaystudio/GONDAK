@@ -30,10 +30,16 @@ export default async function TrainingPage({ params }: { params: Promise<{ id: s
         <Link className="btn btn-ghost" href="/egitimler">Tüm eğitimler</Link>
       </PageHead>
       <div className="grid-2">
-        <Card title="Eğitim ve rozet">
+        <Card title="✏️ Düzenle: ad, rozet ve ayarlar" id="duzenle">
           <TrainingForm t={{ ...t, badge_url: badgeUrl } as any} categories={cats.map((c) => c.category)} />
-          <hr />
-          <form action={deleteTrainingAction}><Hidden id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm={holders.length ? 'Üye kaydı olduğu için silinmez, pasife alınır. Devam edilsin mi?' : 'Eğitim silinsin mi?'}>{holders.length ? 'Pasife al' : 'Eğitimi sil'}</Submit></form>
+          <div className="danger-zone">
+            <strong>Kaldır</strong>
+            <p className="small muted">Pasife alınca eğitim listelerden kalkar, üyelerdeki kayıtlar korunur. Silince eğitim, rozeti{holders.length ? ` ve ${holders.length} üyedeki kaydı` : ''} kalıcı olarak gider.</p>
+            <div className="actions">
+              {t.is_active && <form action={deleteTrainingAction}><Hidden id={id} /><input type="hidden" name="mode" value="pasif" /><Submit className="btn btn-sm btn-ghost">Pasife al</Submit></form>}
+              <form action={deleteTrainingAction}><Hidden id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm={holders.length ? `"${t.name}" ${holders.length} üyede kayıtlı. Silinirse bu kayıtlar da kalıcı olarak silinir ve geri alınamaz. Emin misiniz?` : `"${t.name}" silinsin mi?`}>🗑 Eğitimi sil</Submit></form>
+            </div>
+          </div>
         </Card>
         <div>
           {t.badge_key && (

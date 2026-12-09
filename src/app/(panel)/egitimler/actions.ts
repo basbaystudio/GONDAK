@@ -49,17 +49,22 @@ export async function saveTrainingAction(fd: FormData) {
   redirect(`/egitimler/${tid}?ok=` + encodeURIComponent(id ? 'Eğitim kaydedildi.' : 'Eğitim oluşturuldu. Aşağıdan bu eğitimi alan üyeleri işaretleyebilirsiniz.'));
 }
 
+/** mode=pasif: gizler, kayıtlar kalır · mode=sil: eğitimi, rozetini ve üyelerdeki kayıtlarını kalıcı siler */
 export async function deleteTrainingAction(fd: FormData) {
   await requirePerm('trainings.manage');
   const id = Number(fd.get('id'));
-  const [{ c }] = await sql`select count(*)::int as c from member_trainings where training_id = ${id}`;
-  if (c) {
+  const [t] = await sql`select name, badge_key from trainings where id = ${id}`;
+  if (!t) redirect('/egitimler');
+  if (fd.get('mode') === 'pasif') {
     await sql`update trainings set is_active = false where id = ${id}`;
-    redirect('/egitimler?info=' + encodeURIComponent(`${c} üye kaydı olduğu için silinmedi, pasife alındı.`));
+    await audit('training.update', 'training', id, `${t.name} pasife alındı`);
+    redirect('/egitimler?ok=' + encodeURIComponent(`"${t.name}" pasife alındı. Üyelerdeki kayıtlar duruyor; istediğinizde yeniden açabilirsiniz.`));
   }
-  await sql`delete from trainings where id = ${id}`;
-  await audit('training.delete', 'training', id);
-  redirect('/egitimler?ok=' + encodeURIComponent('Eğitim silindi.'));
+  const [{ c }] = await sql`select count(*)::int as c from member_trainings where training_id = ${id}`;
+  await sql`delete from trainings where id = ${id}`; // üye kayıtları cascade ile silinir
+  if (t.badge_key && !t.badge_key.startsWith('rozetler/')) await deleteFile(t.badge_key).catch(() => {});
+  await audit('training.delete', 'training', id, `${t.name}${c ? ` (${c} üye kaydıyla birlikte)` : ''}`);
+  redirect('/egitimler?ok=' + encodeURIComponent(`"${t.name}" silindi${c ? `, ${c} üye kaydı da kaldırıldı` : ''}.`));
 }
 
 /** Eğitimi seçilen üyelere toplu işler (aynı tarihli kayıt varsa tekrar eklemez) */

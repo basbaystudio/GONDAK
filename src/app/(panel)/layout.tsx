@@ -10,6 +10,7 @@ import { Avatar, Icon } from '@/components/ui';
 import { Sidebar, type NavItem } from '@/components/sidebar';
 import { Flash, NavToggle, NavCloser } from '@/components/client';
 import { PushSetup } from '@/components/push';
+import { BackButton } from '@/components/back';
 import { SiteFooter } from '@/components/footer';
 import { ClosedScreen } from '@/components/closed';
 import { BASE } from '@/lib/util';
@@ -98,6 +99,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       <div className="shell">
         <Sidebar items={items} footer={u.roles.map((r) => <span key={r.id} className="chip">{r.name}</span>)} />
         <main className="content">
+          <BackButton />
           {!state.enabled && <div className="alert alert-error">Uygulama şu an <b>kapalı</b>. Yalnızca Sistem Yöneticisi erişebiliyor. <Link href="/sistem">Sistem</Link></div>}
           {openCallouts.map((c) => (
             <div key={c.id} className="callout-banner">

@@ -540,3 +540,18 @@ form.inline { display: inline; }
 .install-steps li.warn { color: var(--red, #b42318); font-weight: 600; }
 .install-steps li.muted { list-style: none; margin-left: -1.3rem; font-size: .82rem; }
 .install-steps .share-ico { vertical-align: -3px; margin: 0 .15rem; }
+
+/* Eğitim kartlarında düzenle / sil */
+.tr-card { padding-bottom: .6rem; }
+.tr-main { display: flex; flex-direction: column; align-items: center; gap: .35rem; text-decoration: none; color: inherit; width: 100%; }
+.tr-actions { display: flex; gap: .3rem; justify-content: center; margin-top: .35rem; padding-top: .5rem; border-top: 1px solid var(--line); width: 100%; }
+.tr-actions form { margin: 0; }
+div.danger-zone { margin-top: 1.2rem; padding: .8rem .9rem; border: 1px solid #f1c4bd; border-radius: 10px; background: #fffafa; }
+div.danger-zone p { margin: .25rem 0 .6rem; }
+div.danger-zone .actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+div.danger-zone form { margin: 0; }
+
+/* Geri butonu */
+.back-bar { min-height: 2.1rem; margin: -.4rem 0 .4rem; }
+.back-btn { padding-left: .5rem; font-weight: 650; }
+.back-btn:hover { background: var(--yellow-soft); }
