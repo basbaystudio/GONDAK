@@ -35,7 +35,7 @@ export async function installAction(fd: FormData) {
         ['Temel Arama Kurtarma', 'Arama Kurtarma', null, true, null],
         ['Kentsel Arama Kurtarma', 'Arama Kurtarma', null, true, 'kentsel-arama-kurtarma'],
         ['Doğada Arama Kurtarma', 'Arama Kurtarma', null, false, 'dogada-arama-kurtarma'],
-        ['Su Üstü ve Su Altı Arama Kurtarma', 'Teknik Kurtarma', null, false, 'su-arama-kurtarma'],
+        ['Su Altı ve Üstü Arama Kurtarma', 'Teknik Kurtarma', null, false, 'su-arama-kurtarma'],
         ['İple Erişim', 'Teknik Kurtarma', null, false, 'iple-erisim'],
         ['Telsiz ve İletişim', 'Haberleşme', null, false, 'telsiz-iletisim'],
         ['Lojistik ve Envanter', 'Lojistik', null, false, 'lojistik-envanter'],
