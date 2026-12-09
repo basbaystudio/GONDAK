@@ -389,6 +389,18 @@ create table if not exists app_settings (
 
 alter table trainings add column if not exists badge_key varchar(200);
 
+-- Giriş davetleri: üyeye WhatsApp ile gönderilen tek kullanımlık "şifreni oluştur" linki
+create table if not exists invites (
+  id serial primary key,
+  token_hash varchar(64) not null unique,
+  member_id int not null references members(id) on delete cascade,
+  created_by int references members(id) on delete set null,
+  expires_at timestamptz not null,
+  used_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists ix_invites_member on invites(member_id);
+
 -- Supabase: tablolar yalnızca sunucudan (doğrudan bağlantıyla) erişilir.
 -- Satır düzeyi güvenliği açıp hiç politika tanımlamamak, public API (anon key) üzerinden erişimi tamamen kapatır.
 do $$

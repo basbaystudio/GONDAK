@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { cookies, headers } from 'next/headers';
 import { redirect, notFound } from 'next/navigation';
 import bcrypt from 'bcryptjs';
+import { ensureSchema } from './migrate';
 import { sql } from './db';
 import { sha256, randomToken } from './crypto';
 import { ALL_PERMS, type Perm } from './perms';
@@ -32,6 +33,7 @@ export async function clientIp(): Promise<string> {
 }
 
 export const currentUser = cache(async (): Promise<User | null> => {
+  await ensureSchema();
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
   if (!token) return null;

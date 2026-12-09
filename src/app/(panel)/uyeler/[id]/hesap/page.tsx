@@ -7,7 +7,7 @@ import { dec } from '@/lib/crypto';
 import { BASE, fmtDateTime, slugUsername } from '@/lib/util';
 import { Card, PageHead, Hidden, Kv } from '@/components/ui';
 import { Submit, CopyButton } from '@/components/client';
-import { accountAction } from '../../actions';
+import { accountAction, inviteAction } from '../../actions';
 
 export const metadata = { title: 'Giriş & Roller' };
 
@@ -41,6 +41,13 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
       <div className="grid-2">
         {has(u, 'accounts.manage') && (
           <Card title="Giriş hesabı">
+            {m.status === 'aktif' && (
+              <div className="invite-card invite-pending card">
+                <strong>En kolay yol: WhatsApp ile giriş linki</strong>
+                <p className="small">Kullanıcı adı otomatik oluşur, üye linke dokunup kendi şifresini belirler.</p>
+                <form action={inviteAction}><Hidden id={id} /><Submit className="btn btn-wa">Giriş linki hazırla</Submit></form>
+              </div>
+            )}
             <form action={accountAction} className="form">
               <Hidden id={id} action="account" />
               <label>Kullanıcı adı<input name="username" required defaultValue={m.username ?? slugUsername(m.first_name, m.last_name)} pattern="[a-z0-9._\-]{3,60}" autoCapitalize="none" /></label>

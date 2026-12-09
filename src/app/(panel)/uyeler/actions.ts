@@ -8,6 +8,7 @@ import { enc, blindIndex, randomPassword } from '@/lib/crypto';
 import { putFile, deleteFile, readUpload } from '@/lib/storage';
 import { cleanDate, validTC, BLOOD_TYPES, DOC_CATEGORIES, addMonths, passwordProblem } from '@/lib/util';
 import { randomUUID } from 'node:crypto';
+import { createInvite } from '@/lib/invite';
 
 const s = (fd: FormData, k: string, max = 255) => String(fd.get(k) ?? '').trim().slice(0, max) || null;
 const back = (id: number, q: Record<string, string>): never => redirect(`/uyeler/${id}?` + new URLSearchParams(q).toString());
@@ -89,7 +90,25 @@ export async function saveMemberAction(fd: FormData) {
     await deleteFile(cur.photo_key);
     await sql`update members set photo_key = null where id = ${mid}`;
   }
-  back(mid, { ok: 'Üye bilgileri kaydedildi.' });
+  // Yeni üye: hesap yetkisi olan kişi eklediyse giriş linki hemen hazırlanır, kartta "WhatsApp ile gönder" çıkar
+  if (!id && u.perms.has('accounts.manage') && d.status === 'aktif') {
+    const token = await createInvite(mid, u.id);
+    await audit('account.invite', 'member', mid);
+    back(mid, { davet: enc(token)!, ok: 'Üye eklendi. Şimdi giriş linkini WhatsApp ile gönderin.' });
+  }
+  back(mid, { ok: id ? 'Değişiklikler kaydedildi.' : 'Üye eklendi.' });
+}
+
+/** Üyeye "şifreni oluştur" linki hazırlar; kartta WhatsApp butonu çıkar */
+export async function inviteAction(fd: FormData) {
+  const u = await requirePerm('accounts.manage');
+  const id = Number(fd.get('id'));
+  const [m] = await sql`select id, status, system_account from members where id = ${id}`;
+  if (!m || m.system_account) back(id, { err: 'Üye bulunamadı.' });
+  if (m.status !== 'aktif') back(id, { err: 'Pasif üyeye giriş linki gönderilemez. Önce üyeyi aktif yapın.' });
+  const token = await createInvite(id, u.id);
+  await audit('account.invite', 'member', id);
+  back(id, { davet: enc(token)! });
 }
 
 export async function deleteMemberAction(fd: FormData) {

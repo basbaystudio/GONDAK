@@ -7,14 +7,15 @@ import { audit } from '@/lib/audit';
 import { vapidKeys } from '@/lib/push';
 import { BASE, DOC_CATEGORIES, fmtDate, fmtDateTime, humanSize, today, OP_KINDS, ITEM_STATUS, AVAILABILITY } from '@/lib/util';
 import { Avatar, Card, ExpiryBadge, Kv, Avail, Hidden, Badge, AfadSeal, BadgeTile } from '@/components/ui';
-import { Submit } from '@/components/client';
+import { Submit, CopyButton } from '@/components/client';
+import { siteOrigin, inviteMessage, waLink, waNumber, INVITE_DAYS } from '@/lib/invite';
 import { PushToggle } from '@/components/push';
 import { AvailabilityPicker } from '../../profil/availability';
 import { WeeklyAvailabilityForm } from '../../profil/weekly';
 import { PhotoEditor } from './photo';
 import { saveSupportAreasAction } from '../../profil/actions';
 import { cleanSchedule, scheduleSummary } from '@/lib/schedule';
-import { trainingAction, documentAction, agreementAction, deleteMemberAction } from '../actions';
+import { trainingAction, documentAction, agreementAction, deleteMemberAction, inviteAction } from '../actions';
 
 function Lic({ has: h, no, expiry, extra }: { has: boolean; no?: string; expiry?: string; extra?: string }) {
   return (
@@ -27,7 +28,7 @@ function Lic({ has: h, no, expiry, extra }: { has: boolean; no?: string; expiry?
   );
 }
 
-export async function MemberView({ id, self = false }: { id: number; self?: boolean }) {
+export async function MemberView({ id, self = false, davet }: { id: number; self?: boolean; davet?: string }) {
   const u = await requireUser();
   const [m] = await sql`select m.*, un.name as unit_name from members m left join units un on un.id = m.unit_id where m.id = ${id}`;
   if (!m) notFound();
@@ -62,8 +63,40 @@ export async function MemberView({ id, self = false }: { id: number; self?: bool
   const vapid = isSelf ? (await vapidKeys()).publicKey : '';
   const canTr = has(u, 'trainings.manage'), canDoc = has(u, 'documents.manage');
 
+  const canInvite = has(u, 'accounts.manage') && !m.system_account && !isSelf;
+  const token = canInvite && davet ? dec(davet) : null;
+  let invite: { link: string; text: string; wa: string; phoneOk: boolean } | null = null;
+  if (token && m.username) {
+    const link = `${await siteOrigin()}/davet/${token}`;
+    const text = inviteMessage(m.first_name, m.username, link);
+    invite = { link, text, wa: waLink(m.phone, text), phoneOk: !!waNumber(m.phone) };
+  }
+
   return (
     <>
+      {invite && (
+        <section className="card invite-card" id="davet">
+          <h2>📲 Son adım: Giriş linkini gönder</h2>
+          <p>Aşağıdaki yeşil butona basın. WhatsApp açılacak, mesaj hazır olacak. Sadece <b>Gönder</b>'e basın.</p>
+          <div className="invite-who">
+            <span>Kime: <b>{m.first_name} {m.last_name}</b> {invite.phoneOk ? <span className="muted">({m.phone})</span> : <span className="badge badge-yellow">telefon kayıtlı değil, WhatsApp'ta kişiyi siz seçeceksiniz</span>}</span>
+            <span>Kullanıcı adı: <code>{m.username}</code></span>
+          </div>
+          <div className="invite-actions">
+            <a className="btn btn-wa btn-lg" href={invite.wa} target="_blank" rel="noopener">WhatsApp ile gönder</a>
+            <CopyButton text={invite.text} label="📋 Mesajı kopyala" />
+          </div>
+          <details className="invite-preview"><summary>Gidecek mesajı göster</summary><pre>{invite.text}</pre></details>
+          <p className="muted small">Link {INVITE_DAYS} gün geçerlidir ve tek kullanımlıktır. Üye linke dokunup şifresini oluşturunca panele girer. Kaybolursa bu sayfadan yeni link gönderebilirsiniz.</p>
+        </section>
+      )}
+      {canInvite && !invite && !m.password_hash && m.status === 'aktif' && (
+        <section className="card invite-card invite-pending">
+          <h2>🔑 Bu üye henüz panele giremiyor</h2>
+          <p>Üyeye bir giriş linki gönderin. Linke dokunup kendi şifresini oluşturacak.</p>
+          <form action={inviteAction}><Hidden id={id} /><Submit className="btn btn-wa btn-lg">Giriş linki hazırla (WhatsApp)</Submit></form>
+        </section>
+      )}
       <div className="profile-head card">
         {has(u, 'members.edit') && !m.system_account
           ? <PhotoEditor id={id} hasPhoto={!!m.photo_key}><Avatar m={m as any} cls="avatar-xl" /></PhotoEditor>
@@ -89,9 +122,10 @@ export async function MemberView({ id, self = false }: { id: number; self?: bool
         </div>
         <AfadSeal m={m} />
         <div className="ph-actions">
-          {has(u, 'members.edit') && <Link className="btn btn-primary" href={`/uyeler/${id}/duzenle`}>Düzenle</Link>}
-          {(has(u, 'accounts.manage') || has(u, 'roles.manage')) && <Link className="btn" href={`/uyeler/${id}/hesap`}>Giriş & Roller</Link>}
-          {isSelf && <Link className="btn" href="/sifre">Şifre değiştir</Link>}
+          {has(u, 'members.edit') && <Link className="btn btn-primary" href={`/uyeler/${id}/duzenle`}>✏️ Bilgileri düzenle</Link>}
+          {canInvite && m.password_hash && m.status === 'aktif' && <form action={inviteAction}><Hidden id={id} /><Submit className="btn" confirm="Üyeye yeni bir giriş linki hazırlansın mı? (Şifresini unuttuysa bununla yenisini oluşturur.)">📲 Yeni giriş linki gönder</Submit></form>}
+          {(has(u, 'accounts.manage') || has(u, 'roles.manage')) && <Link className="btn" href={`/uyeler/${id}/hesap`}>🔑 Giriş ve yetkiler</Link>}
+          {isSelf && <Link className="btn" href="/sifre">🔒 Şifremi değiştir</Link>}
         </div>
         {(() => {
           const bs = [...new Map(trainings.filter((t) => t.badge_key && (!t.expiry_date || t.expiry_date >= today())).map((t) => [t.training_id, t])).values()];
