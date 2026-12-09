@@ -4,6 +4,7 @@ import { sql } from '@/lib/db';
 import { today, addDays, WARN_DAYS, fmtDate, fmtDateTime, TR_MONTHS, AVAILABILITY } from '@/lib/util';
 import { Card, ExpiryBadge, PageHead, MemberLink } from '@/components/ui';
 import { AvailabilityPicker } from './profil/availability';
+import { InstallCard } from '@/components/install';
 
 export const metadata = { title: 'Ana Sayfa' };
 
@@ -58,6 +59,7 @@ export default async function Dashboard() {
   return (
     <>
       <PageHead title={isSys ? 'Yönetim paneli' : `Merhaba, ${u.first_name}`} sub={`GÖNDAK üye durumu · ${fmtDate(today())}`} />
+      <InstallCard />
 
       <section className="stats">
         <div className="stat"><span className="stat-num">{s.total}</span><span className="stat-label">Toplam üye</span></div>

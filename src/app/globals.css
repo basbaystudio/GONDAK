@@ -524,3 +524,19 @@ form.inline { display: inline; }
 .badge-preview img { width: 128px; height: 128px; object-fit: contain; }
 .badge-preview:hover { border-color: var(--black); }
 .ink { color: var(--ink); }
+
+/* Ana ekrana ekle kutusu */
+.install-card { position: relative; margin: 0 0 1rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--yellow); border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.install-head { display: flex; gap: .8rem; align-items: flex-start; padding-right: 1.6rem; }
+.install-head img { border-radius: 10px; flex: none; background: var(--black); }
+.install-head p { margin: .2rem 0 0; color: var(--muted); }
+.install-x { position: absolute; top: .45rem; right: .55rem; width: 2rem; height: 2rem; border: 0; background: none; font-size: 1.4rem; line-height: 1; color: var(--muted); cursor: pointer; border-radius: 6px; }
+.install-x:hover { background: var(--yellow-soft); color: inherit; }
+.install-tabs { margin: .8rem 0 .4rem; }
+.seg button { padding: .4rem .9rem; font: inherit; font-size: .88rem; cursor: pointer; background: var(--surface); border: 0; border-right: 1px solid var(--line); color: inherit; }
+.seg button:last-child { border-right: 0; }
+.seg button.on { background: var(--black); color: var(--yellow); font-weight: 650; }
+.install-steps { margin: .4rem 0 0; padding-left: 1.3rem; display: grid; gap: .35rem; font-size: .92rem; }
+.install-steps li.warn { color: var(--red, #b42318); font-weight: 600; }
+.install-steps li.muted { list-style: none; margin-left: -1.3rem; font-size: .82rem; }
+.install-steps .share-ico { vertical-align: -3px; margin: 0 .15rem; }
