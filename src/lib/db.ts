@@ -15,6 +15,7 @@ function create() {
   return postgres(url, {
     max: local ? 10 : 3,
     idle_timeout: 20,
+    onnotice: () => {}, // "already exists, skipping" gibi bilgi mesajlarını kayda yazma
     prepare: false, // Supabase transaction pooler (6543) ile uyumlu
     ssl: local ? false : 'require',
     // Tarih/saat alanlarını metin olarak al (saat dilimi kaymalarını önler)

@@ -15,7 +15,11 @@ const csp = [
   "base-uri 'self'",
 ].join('; ');
 
+// Her yayının kimliği: açık kalan eski sayfalar yeni sürümü fark edip kendini yeniler
+const buildId = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || `local-${Date.now()}`;
+
 const config: NextConfig = {
+  env: { NEXT_PUBLIC_BUILD_ID: buildId },
   basePath: basePath || undefined,
   poweredByHeader: false,
   agentRules: false,

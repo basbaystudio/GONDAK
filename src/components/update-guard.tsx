@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { BASE } from '@/lib/util';
 
 const DRAFT = 'gondak-draft';
 const LAST = 'gondak-reload-at';
@@ -30,7 +31,7 @@ export function recoverFromStale(m: string): boolean {
 
 /** Bu hatalar "sayfa eski sürümden açık kaldı" demek: yenileyince düzelir */
 export function isStale(msg: string) {
-  return /Server Action|failed-to-find-server-action|UnrecognizedActionError|ChunkLoadError|Loading chunk|dynamically imported module|unexpected response was received from the server/i.test(msg);
+  return /Server Action|failed-to-find-server-action|UnrecognizedActionError|ChunkLoadError|Loading chunk|Failed to load chunk|dynamically imported module|unexpected response was received from the server/i.test(msg);
 }
 
 /**
@@ -42,6 +43,33 @@ export function UpdateGuard() {
 
   useEffect(() => {
     notify = setMsg;
+
+    // Yeni sürüm yayınlandıysa: sonraki tıklamada sayfayı baştan yükle (yarım kalan geçiş olmasın)
+    const mine = process.env.NEXT_PUBLIC_BUILD_ID ?? '';
+    let stale = false, lastCheck = 0;
+    const check = async () => {
+      if (stale || Date.now() - lastCheck < 30000) return;
+      lastCheck = Date.now();
+      try {
+        const r = await fetch(`${BASE}/api/surum`, { cache: 'no-store' });
+        const { v } = await r.json();
+        if (v && mine && v !== mine) stale = true;
+      } catch {}
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!stale || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const a = (e.target as Element)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!a || a.target === '_blank' || a.hasAttribute('download') || a.origin !== location.origin) return;
+      e.preventDefault();
+      e.stopPropagation();
+      location.href = a.href;
+    };
+    const onVisible = () => { if (document.visibilityState === 'visible') check(); };
+    document.addEventListener('click', onClick, true);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', check);
+    const timer = setInterval(check, 120000);
+    check();
     const onSubmit = (e: Event) => snap(e.target as HTMLFormElement);
     document.addEventListener('submit', onSubmit, true);
     const handle = (m: string) => { recoverFromStale(m); };
@@ -69,6 +97,10 @@ export function UpdateGuard() {
 
     return () => {
       notify = null;
+      document.removeEventListener('click', onClick, true);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', check);
+      clearInterval(timer);
       document.removeEventListener('submit', onSubmit, true);
       window.removeEventListener('error', onErr);
       window.removeEventListener('unhandledrejection', onRej);
