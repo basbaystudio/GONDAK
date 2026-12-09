@@ -48,8 +48,8 @@ export function Submit({ children, className = 'btn btn-primary', confirm: msg, 
 
 export function NavToggle() {
   return (
-    <button className="icon-btn only-mobile" aria-label="Menü" onClick={() => document.body.classList.toggle('nav-open')}>
-      <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+    <button className="icon-btn only-mobile menu-btn" aria-label="Menü" onClick={() => document.body.classList.toggle('nav-open')}>
+      <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 6h18M3 12h18M3 18h18" /></svg><span className="menu-word">MENÜ</span>
     </button>
   );
 }

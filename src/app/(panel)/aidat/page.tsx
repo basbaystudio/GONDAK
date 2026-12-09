@@ -26,7 +26,7 @@ export default async function DuesPage({ searchParams }: { searchParams: Promise
   const expected = amount * rows.length;
   return (
     <>
-      <PageHead title="Aidat Takibi" sub={`${year} yılı`}>
+      <PageHead title="Aidat Takibi" sub={`${year} yılı: kim ödedi, kim ödemedi. Ödeme girmek için üyenin satırına dokunun.`}>
         <Link className="btn btn-ghost" href={`/aidat?yil=${year - 1}`}>‹ {year - 1}</Link>
         <Link className="btn btn-ghost" href={`/aidat?yil=${year + 1}`}>{year + 1} ›</Link>
       </PageHead>
@@ -45,13 +45,13 @@ export default async function DuesPage({ searchParams }: { searchParams: Promise
             <label>Tarih<input type="date" name="paid_at" defaultValue={today()} /></label>
             <label>Yöntem<select name="method"><option value="nakit">Nakit</option><option value="havale">Havale / EFT</option><option value="kart">Kart</option><option value="diger">Diğer</option></select></label>
             <label>Not / makbuz no<input name="note" maxLength={200} /></label>
-            <Submit>Kaydet</Submit>
+            <Submit>💾 Kaydet</Submit>
           </form>
           <hr />
           <form action={setDuesAmountAction} className="form inline-form">
             <Hidden year={year} />
             <label>{year} yıllık aidat tutarı (₺)<input name="amount" inputMode="decimal" defaultValue={amount || ''} required /></label>
-            <Submit className="btn">Tutarı kaydet</Submit>
+            <Submit className="btn">💾 Tutarı kaydet</Submit>
           </form>
         </Card>
         <Card title="Üyeler">
@@ -64,7 +64,7 @@ export default async function DuesPage({ searchParams }: { searchParams: Promise
                 <tr key={r.id} className="due-row" data-name={`${r.first_name} ${r.last_name}`.toLocaleLowerCase('tr')}>
                   <td><MemberLink m={r as any} /></td><td>{tl(r.paid)}{r.last && <span className="muted small"> · {fmtDate(r.last)}</span>}</td>
                   <td>{ok ? <span className="badge badge-green">Ödendi</span> : r.paid > 0 ? <span className="badge badge-amber">Eksik {amount ? tl(amount - r.paid) : ''}</span> : <span className="badge badge-red">Ödenmedi</span>}</td>
-                  <td>{!ok && <Link className="btn btn-sm btn-ghost" href={`/aidat?yil=${year}&uye=${r.id}`}>Ödeme gir</Link>}</td>
+                  <td>{!ok && <Link className="btn btn-sm btn-ghost" href={`/aidat?yil=${year}&uye=${r.id}`}>💰 Ödeme gir</Link>}</td>
                 </tr>
               );
             })}</tbody>
@@ -76,7 +76,7 @@ export default async function DuesPage({ searchParams }: { searchParams: Promise
           <thead><tr><th>Tarih</th><th>Üye</th><th>Tutar</th><th>Yöntem</th><th>Not</th><th /></tr></thead>
           <tbody>{payments.map((p) => (
             <tr key={p.id}><td>{fmtDate(p.paid_at)}</td><td><MemberLink m={p as any} /></td><td>{tl(p.amount)}</td><td>{p.method}</td><td>{p.note}</td>
-              <td><form action={deletePaymentAction}><Hidden id={p.id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Ödeme kaydı silinsin mi?">Sil</Submit></form></td></tr>
+              <td><form action={deletePaymentAction}><Hidden id={p.id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Ödeme kaydı silinsin mi?">🗑 Sil</Submit></form></td></tr>
           ))}</tbody>
         </table></div>
       </Card>

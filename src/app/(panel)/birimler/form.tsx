@@ -13,7 +13,7 @@ export function UnitForm({ unit, people }: { unit: Record<string, any> | null; p
         <label className="span-2">Açıklama<input name="description" maxLength={255} defaultValue={f.description ?? ''} /></label>
         <label>Sıra<input type="number" name="sort" defaultValue={f.sort ?? 0} /></label>
         {unit && <label className="check"><input type="checkbox" name="is_active" value="1" defaultChecked={!!f.is_active} /> Aktif</label>}
-        <Submit>Kaydet</Submit>
+        <Submit>💾 Kaydet</Submit>
       </form>
     </Card>
   );

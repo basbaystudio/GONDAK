@@ -18,8 +18,8 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
     count(*) filter (where least(next_maintenance, expiry_date) <= current_date + 30)::int as due from inventory_items`;
   return (
     <>
-      <PageHead title="Malzeme Envanteri" sub="Zimmet, bakım ve son kullanma takibi">
-        <Link className="btn btn-primary" href="/envanter?yeni=1#item-form">+ Malzeme ekle</Link>
+      <PageHead title="Malzemeler" sub="Derneğin malzemeleri: kimde, nerede, bakımı ve son kullanma tarihi.">
+        <Link className="btn btn-primary" href="/envanter?yeni=1#item-form">➕ Malzeme ekle</Link>
       </PageHead>
       <section className="stats">
         <div className="stat"><span className="stat-num">{c.total}</span><span className="stat-label">Kalem ({c.qty} adet)</span></div>

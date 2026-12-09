@@ -22,7 +22,7 @@ export function EventForm({ e, trainings, canNotify }: { e: Record<string, any> 
         <label>Bağlı eğitim (katılanlara eğitim kaydı işlenir)<select name="training_id" defaultValue={f.training_id ?? ''}><option value="">—</option>{trainings.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
         <label className="span-2">Açıklama<textarea name="description" rows={3} maxLength={3000} defaultValue={f.description ?? ''} /></label>
         {canNotify && <label className="check span-2"><input type="checkbox" name="notify" value="1" defaultChecked={!e} /> Aktif üyelere anlık bildirim gönder</label>}
-        <Submit>Kaydet</Submit>
+        <Submit>💾 Kaydet</Submit>
       </form>
     </Card>
   );

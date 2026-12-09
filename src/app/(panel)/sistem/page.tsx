@@ -49,7 +49,7 @@ export default async function SystemPage() {
           <thead><tr><th>Dosya</th><th>Tarih</th><th>Boyut</th><th /></tr></thead>
           <tbody>{backups.map((b) => (
             <tr key={b.name}><td><code>{b.name}</code></td><td>{b.created_at ? fmtDateTime(b.created_at) : ''}</td><td>{humanSize(b.size)}</td>
-              <td><a className="btn btn-sm" href={`${BASE}/api/yedek/${encodeURIComponent(b.name)}`}>İndir</a></td></tr>
+              <td><a className="btn btn-sm" href={`${BASE}/api/yedek/${encodeURIComponent(b.name)}`}>⬇️ İndir</a></td></tr>
           ))}</tbody>
         </table></div>
         {!backups.length && <p className="muted">Henüz yedek yok.</p>}

@@ -17,7 +17,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
   const eperms = new Set<string>(e?.permissions ?? []);
   return (
     <>
-      <PageHead title="Roller ve Yetkiler" sub="Üyelere rol, üye düzenleme ekranından atanır. Bir üyenin birden fazla rolü olabilir." />
+      <PageHead title="Kim Neyi Görebilir? (Yetkiler)" sub="Her rolün panelde neleri yapabileceği. Bir üyeye rol vermek için üye kartında 'Giriş ve yetkiler'e basın." />
       <div className="grid-2">
         <Card title="Roller">
           {roles.map((r) => (
@@ -26,8 +26,8 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
                 <br /><span className="muted small">{r.description}</span>
                 <div className="tags">{r.is_system ? <span className="chip">Tüm yetkiler</span> : (r.permissions as string[]).map((p) => <span key={p} className="chip" title={(PERMISSIONS as any)[p]}>{p}</span>)}</div>
               </div>
-              {!r.is_system && <div className="nowrap"><Link className="btn btn-sm btn-ghost" href={`/roller?duzenle=${r.id}`}>Düzenle</Link>
-                <form action={deleteRoleAction} className="inline"><Hidden id={r.id} /><Submit className="btn btn-sm btn-danger-ghost" confirm={`“${r.name}” rolü silinsin mi? Üyelerden de kaldırılır.`}>Sil</Submit></form></div>}
+              {!r.is_system && <div className="nowrap"><Link className="btn btn-sm btn-ghost" href={`/roller?duzenle=${r.id}`}>✏️ Düzenle</Link>
+                <form action={deleteRoleAction} className="inline"><Hidden id={r.id} /><Submit className="btn btn-sm btn-danger-ghost" confirm={`“${r.name}” rolü silinsin mi? Üyelerden de kaldırılır.`}>🗑 Sil</Submit></form></div>}
             </div>
           ))}
         </Card>
@@ -41,7 +41,7 @@ export default async function RolesPage({ searchParams }: { searchParams: Promis
                 <label key={k} className="check"><input type="checkbox" name="perms" value={k} defaultChecked={eperms.has(k)} /> <span>{v} <span className="muted small">({k})</span></span></label>
               ))}
             </fieldset>
-            <div className="actions"><Submit>Kaydet</Submit>{e && <Link className="btn btn-ghost" href="/roller">Vazgeç</Link>}</div>
+            <div className="actions"><Submit>💾 Kaydet</Submit>{e && <Link className="btn btn-ghost" href="/roller">Vazgeç</Link>}</div>
           </form>
         </Card>
       </div>

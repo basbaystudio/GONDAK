@@ -77,7 +77,7 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
       {invite && (
         <section className="card invite-card" id="davet">
           <h2>📲 Son adım: Giriş linkini gönder</h2>
-          <p>Aşağıdaki yeşil butona basın. WhatsApp açılacak, mesaj hazır olacak. Sadece <b>Gönder</b>'e basın.</p>
+          <p>Aşağıdaki yeşil butona basın. WhatsApp açılacak, mesaj hazır olacak. Sadece <b>📤 Gönder</b>'e basın.</p>
           <div className="invite-who">
             <span>Kime: <b>{m.first_name} {m.last_name}</b> {invite.phoneOk ? <span className="muted">({m.phone})</span> : <span className="badge badge-yellow">telefon kayıtlı değil, WhatsApp'ta kişiyi siz seçeceksiniz</span>}</span>
             <span>Kullanıcı adı: <code>{m.username}</code></span>
@@ -164,7 +164,7 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
               </fieldset>
             ))}
             <label>Listede olmayan başka bir konu / not<input name="support_note" maxLength={300} defaultValue={m.support_note ?? ''} placeholder="Örn. dron kullanabilirim, aşçıyım, İngilizce biliyorum" /></label>
-            <Submit>Kaydet</Submit>
+            <Submit>💾 Kaydet</Submit>
           </form>
         </Card>
       ) : (areas.length > 0 || m.support_note) ? (
@@ -232,14 +232,14 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
                 <td>{t.expiry_date ? <>{fmtDate(t.expiry_date)} <ExpiryBadge d={t.expiry_date} /></> : <span className="muted">Süresiz</span>}</td>
                 <td>{t.provider ?? '—'}</td><td>{t.hours ?? '—'}</td>
                 <td>{t.certificate_no} {t.document_id && docsOk && <a className="small" href={`${BASE}/api/dosya/${t.document_id}`} target="_blank">Belge</a>}</td>
-                {canTr && <td><form action={trainingAction}><Hidden action="delete" id={t.id} member_id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Bu eğitim kaydı silinsin mi?">Sil</Submit></form></td>}
+                {canTr && <td><form action={trainingAction}><Hidden action="delete" id={t.id} member_id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Bu eğitim kaydı silinsin mi?">🗑 Sil</Submit></form></td>}
               </tr>
             ))}</tbody>
           </table></div>
         ) : <p className="muted">Henüz eğitim kaydı yok.</p>}
         {canTr && (
           <details className="add-box">
-            <summary className="btn btn-sm">+ Eğitim ekle</summary>
+            <summary className="btn btn-sm">➕ Eğitim ekle</summary>
             {!catalog.length ? <p className="muted">Önce <Link href="/egitimler">eğitim kataloğuna</Link> eğitim ekleyin.</p> : (
               <form action={trainingAction} className="form form-grid">
                 <Hidden action="add" member_id={id} />
@@ -251,7 +251,7 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
                 <label>Sertifika no<input name="certificate_no" maxLength={80} /></label>
                 <label className="span-2">Sertifika dosyası (isteğe bağlı)<input type="file" name="file" accept=".pdf,image/*,.doc,.docx" /></label>
                 <label className="span-2">Not<input name="notes" maxLength={500} /></label>
-                <Submit>Kaydet</Submit>
+                <Submit>💾 Kaydet</Submit>
               </form>
             )}
           </details>
@@ -274,14 +274,14 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
         ))}</ul>
         {canDoc && unsigned.length > 0 && (
           <details className="add-box">
-            <summary className="btn btn-sm">+ İmza kaydı ekle</summary>
+            <summary className="btn btn-sm">➕ İmza kaydı ekle</summary>
             <form action={agreementAction} className="form form-grid">
               <Hidden action="add" member_id={id} />
               <label>Sözleşme / feragatname<select name="agreement_id" required>{unsigned.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
               <label>İmza tarihi<input type="date" name="signed_date" required defaultValue={today()} max={today()} /></label>
               <label className="span-2">İmzalı kopya (PDF / fotoğraf)<input type="file" name="file" accept=".pdf,image/*" /></label>
               <label className="span-2">Not<input name="notes" maxLength={250} /></label>
-              <Submit>Kaydet</Submit>
+              <Submit>💾 Kaydet</Submit>
             </form>
           </details>
         )}
@@ -299,8 +299,8 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
                   <td>{d.expiry_date ? <>{fmtDate(d.expiry_date)} <ExpiryBadge d={d.expiry_date} /></> : '—'}</td>
                   <td>{fmtDateTime(d.created_at)}</td>
                   <td className="nowrap">
-                    <a className="btn btn-sm" href={`${BASE}/api/dosya/${d.id}?dl=1`}>İndir</a>{' '}
-                    {canDoc && <form action={documentAction} className="inline-form"><Hidden action="delete" id={d.id} member_id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Belge kalıcı olarak silinsin mi?">Sil</Submit></form>}
+                    <a className="btn btn-sm" href={`${BASE}/api/dosya/${d.id}?dl=1`}>⬇️ İndir</a>{' '}
+                    {canDoc && <form action={documentAction} className="inline-form"><Hidden action="delete" id={d.id} member_id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Belge kalıcı olarak silinsin mi?">🗑 Sil</Submit></form>}
                   </td>
                 </tr>
               ))}</tbody>
@@ -308,14 +308,14 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
           ) : <p className="muted">Yüklenmiş belge yok.</p>}
           {canDoc && (
             <details className="add-box">
-              <summary className="btn btn-sm">+ Belge yükle</summary>
+              <summary className="btn btn-sm">➕ Belge yükle</summary>
               <form action={documentAction} className="form form-grid">
                 <Hidden action="add" member_id={id} />
                 <label>Belge türü<select name="category">{Object.entries(DOC_CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
                 <label>Başlık<input name="title" maxLength={200} placeholder="örn. İlk Yardım Sertifikası 2026" /></label>
                 <label>Geçerlilik bitişi (varsa)<input type="date" name="expiry_date" /></label>
                 <label>Dosya<input type="file" name="file" required accept=".pdf,image/*,.doc,.docx" /></label>
-                <Submit>Yükle</Submit>
+                <Submit>📤 Yükle</Submit>
               </form>
             </details>
           )}

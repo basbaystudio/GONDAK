@@ -17,10 +17,10 @@ export default async function TrainingsPage({ searchParams }: { searchParams: Pr
   const withBadge = rows.filter((r) => r.badge_key).length;
   return (
     <>
-      <PageHead title="Eğitimler ve Rozetler" sub={`${rows.length} eğitim · ${withBadge} rozetli · rozetler üye kartında ve rehberde görünür`}>
-        <Link className="btn btn-ghost" href="/egitimler/matris">Yeterlilik matrisi</Link>
+      <PageHead title="Eğitimler ve Rozetler" sub={`${rows.length} eğitim. Bir eğitimi değiştirmek için "Düzenle"ye, üyelere eklemek için eğitime dokunun.`}>
+        <Link className="btn btn-ghost" href="/egitimler/matris">Kimde hangi eğitim var?</Link>
         {passive > 0 && <Link className="btn btn-ghost" href={showPassive ? '/egitimler' : '/egitimler?pasif=1'}>{showPassive ? 'Pasifleri gizle' : `Pasifler (${passive})`}</Link>}
-        <Link className="btn btn-primary" href="/egitimler/yeni">+ Yeni eğitim ve rozet</Link>
+        <Link className="btn btn-primary" href="/egitimler/yeni">➕ Yeni eğitim / rozet</Link>
       </PageHead>
       <div className="tr-gallery">
         {rows.map((t) => (

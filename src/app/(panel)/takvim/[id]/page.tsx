@@ -29,7 +29,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
     <>
       <PageHead title={e.title} sub={<>{EVENT_CATS[e.category]} · {fmtDate(e.start_at)}{multi ? ' – ' + fmtDate(e.end_at) : ''} · {time}{e.location ? ' · ' + e.location : ''}</>}>
         <a className="btn btn-ghost" href={`${BASE}/api/takvim/${id}`}>Telefon takvimine ekle</a>
-        {manage && <Link className="btn" href={`/takvim/${id}?duzenle=1#event-form`}>Düzenle</Link>}
+        {manage && <Link className="btn" href={`/takvim/${id}?duzenle=1#event-form`}>✏️ Düzenle</Link>}
         <Link className="btn btn-ghost" href={`/takvim?ym=${e.start_at.slice(0, 7)}`}>Takvime dön</Link>
       </PageHead>
       <div className="grid-2">
@@ -77,7 +77,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
               })}
             </div>
             {e.training_id && <label className="check"><input type="checkbox" name="record_training" value="1" defaultChecked /> İşaretlenenlere “{e.training_name}” eğitim kaydını ekle</label>}
-            <Submit>Katılımı kaydet</Submit>
+            <Submit>💾 Katılımı kaydet</Submit>
           </form>
           <hr />
           <form action={deleteEventAction}><Hidden id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Etkinlik silinsin mi?">Etkinliği sil</Submit></form>

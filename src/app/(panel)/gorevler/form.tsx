@@ -16,7 +16,7 @@ export function OperationForm({ op }: { op: Record<string, any> | null }) {
         <label>Başlangıç *<input type="datetime-local" name="start_at" required defaultValue={dl(f.start_at)} /></label>
         <label>Bitiş<input type="datetime-local" name="end_at" defaultValue={dl(f.end_at)} /></label>
         <label className="span-2">Rapor / notlar<textarea name="report" rows={4} defaultValue={f.report ?? ''} /></label>
-        <Submit>Kaydet</Submit>
+        <Submit>💾 Kaydet</Submit>
       </form>
     </Card>
   );

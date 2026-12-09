@@ -73,7 +73,7 @@ export function MemberForm({ m, sens, err, units }: { m: Record<string, any> | n
             <label>Geçerlilik bitişi<input type="date" name="radio_expiry" defaultValue={v('radio_expiry')} /></label>
           </div>
         </Card>
-        <div className="form-actions"><Submit className="btn btn-primary btn-lg">Kaydet</Submit></div>
+        <div className="form-actions"><Submit className="btn btn-primary btn-lg">💾 Kaydet</Submit></div>
       </form>
     </>
   );

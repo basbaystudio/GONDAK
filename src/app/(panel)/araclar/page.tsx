@@ -12,8 +12,8 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
   const rows = await sql`select * from vehicles order by status = 'pasif', plate`;
   return (
     <>
-      <PageHead title="Araçlar" sub="Muayene, sigorta, kasko ve bakım takibi">
-        <Link className="btn btn-primary" href="/araclar?yeni=1#vehicle-form">+ Araç ekle</Link>
+      <PageHead title="Araçlar" sub="Dernek araçları. Muayene, sigorta ve bakım tarihi yaklaşınca uyarı gelir.">
+        <Link className="btn btn-primary" href="/araclar?yeni=1#vehicle-form">➕ Araç ekle</Link>
       </PageHead>
       {(await searchParams).yeni && <VehicleForm v={null} />}
       <Card>

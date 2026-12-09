@@ -31,8 +31,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHead title="Etkinlik Takvimi" sub="Eğitim, tatbikat, toplantı ve görevler">
-        {has(u, 'events.manage') && <Link className="btn btn-primary" href="/takvim?yeni=1#event-form">+ Etkinlik ekle</Link>}
+      <PageHead title="Takvim" sub="Eğitim, tatbikat ve toplantılar. Etkinliğe dokunup katılıp katılmayacağınızı bildirin.">
+        {has(u, 'events.manage') && <Link className="btn btn-primary" href="/takvim?yeni=1#event-form">➕ Etkinlik ekle</Link>}
       </PageHead>
       <div className="cal-layout">
         <section className="card cal">

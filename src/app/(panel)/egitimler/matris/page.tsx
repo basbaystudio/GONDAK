@@ -30,7 +30,7 @@ export default async function MatrixPage({ searchParams }: { searchParams: Promi
   const q = (k: Record<string, string | undefined>) => '/egitimler/matris?' + new URLSearchParams(Object.entries({ kim: sp.kim, temel: sp.temel, ...k }).filter(([, v]) => v) as [string, string][]).toString();
   return (
     <>
-      <PageHead title="Yeterlilik Matrisi" sub="Üye × eğitim — geçerli, yaklaşan ve süresi dolmuş eğitimler"><PrintButton /></PageHead>
+      <PageHead title="Kimde Hangi Eğitim Var?" sub="Satırlar üyeler, sütunlar eğitimler. Yeşil: geçerli · Sarı: süresi yaklaşıyor · Kırmızı: süresi dolmuş."><PrintButton /></PageHead>
       <Card>
         <div className="filters no-print">
           <div className="tabs">

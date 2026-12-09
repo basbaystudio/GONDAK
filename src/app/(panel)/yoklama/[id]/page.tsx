@@ -19,7 +19,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
     <form action={saveAttendanceAction} className="form attendance-form">
       <Hidden id={id} />
       <PageHead title="Yoklama" sub={`${[...rec.values()].filter((a) => a.present).length} / ${people.length} katıldı (kayıtlı)`}>
-        <Submit>Kaydet</Submit>
+        <Submit>💾 Kaydet</Submit>
       </PageHead>
       <Card className="form-inline">
         <label>Tarih<input type="date" name="meeting_date" defaultValue={mt.meeting_date} /></label>
@@ -44,7 +44,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
           );
         })}
       </div>
-      <div className="form-actions sticky-actions"><Submit className="btn btn-primary btn-lg">Yoklamayı kaydet</Submit></div>
+      <div className="form-actions sticky-actions"><Submit className="btn btn-primary btn-lg">💾 Yoklamayı kaydet</Submit></div>
       <div className="danger-inline"><Submit className="btn btn-sm btn-danger-ghost" name="action" value="delete" confirm="Bu toplantı ve yoklaması silinsin mi?">Toplantıyı sil</Submit></div>
     </form>
   );

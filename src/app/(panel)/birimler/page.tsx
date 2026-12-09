@@ -17,7 +17,7 @@ export default async function UnitsPage() {
   const people = has(u, 'members.edit') ? await sql`select id, first_name, last_name from members where status = 'aktif' and not system_account order by first_name` : [];
   return (
     <>
-      <PageHead title="Birimler" sub="Her üye bir birime bağlıdır. Birim, panel yetkisinden (rol) bağımsızdır." />
+      <PageHead title="Birimler" sub="Üyelerin bağlı olduğu ekipler (ör. Arama Kurtarma, Lojistik). Birime dokunup üyelerini görün." />
       <div className="unit-grid">
         {units.map((x) => (
           <Link key={x.id} href={`/birimler/${x.id}`} className={`card unit-card ${x.is_active ? '' : 'muted'}`}>

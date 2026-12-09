@@ -23,8 +23,8 @@ export default async function UnitPage({ params, searchParams }: { params: Promi
   return (
     <>
       <PageHead title={unit.name} sub={`${active.length} aktif üye · ${active.filter((m) => m.is_operational).length} operasyonel${unit.is_active ? '' : ' · Pasif birim'}`}>
-        {edit && <Link className="btn" href={`/birimler/${id}?duzenle=1#unit-form`}>Düzenle</Link>}
-        {edit && <Link className="btn btn-ghost" href={`/uyeler/yeni?birim=${id}`}>+ Bu birime üye</Link>}
+        {edit && <Link className="btn" href={`/birimler/${id}?duzenle=1#unit-form`}>✏️ Düzenle</Link>}
+        {edit && <Link className="btn btn-ghost" href={`/uyeler/yeni?birim=${id}`}>➕ Bu birime üye ekle</Link>}
         <Link className="btn btn-ghost" href="/birimler">Tüm birimler</Link>
       </PageHead>
       {unit.description && <p className="muted">{unit.description}</p>}
@@ -62,7 +62,7 @@ export default async function UnitPage({ params, searchParams }: { params: Promi
                 </label>
               ))}
             </div>
-            <Submit>Kaydet</Submit>
+            <Submit>💾 Kaydet</Submit>
           </form>
           <hr />
           <form action={deleteUnitAction}><Hidden id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm={`“${unit.name}” birimi silinsin mi? Üyeleri silinmez, birimsiz kalır.`}>Birimi sil</Submit></form>

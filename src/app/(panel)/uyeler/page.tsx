@@ -44,10 +44,10 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHead title="Üyeler" sub={`${list.length} kayıt`}>
+      <PageHead title="Üyeler" sub={`Derneğin tüm üyeleri (${list.length} kişi). Bir üyeye dokunup bilgilerini görün veya düzenleyin.`}>
         {has(u, 'export') && <a className="btn btn-ghost" href={`${BASE}/api/export`}>CSV indir</a>}
-        {has(u, 'members.import') && <Link className="btn" href="/uyeler/aktar">Excel'den aktar</Link>}
-        {has(u, 'members.edit') && <Link className="btn btn-primary" href="/uyeler/yeni">+ Yeni üye</Link>}
+        {has(u, 'members.import') && <Link className="btn" href="/uyeler/aktar">📥 Excel'den üye yükle</Link>}
+        {has(u, 'members.edit') && <Link className="btn btn-primary" href="/uyeler/yeni">➕ Yeni üye ekle</Link>}
       </PageHead>
       <form className="filters card" method="get">
         <input type="search" name="q" defaultValue={q} placeholder={`Ad, soyad, üye no, telefon${has(u, 'members.sensitive') ? ', TC' : ''}…`} />
@@ -58,7 +58,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
         <select name="alan" defaultValue={sp.alan ?? ''}><option value="">Tüm destek alanları</option>{areas.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
         <select name="lic" defaultValue={sp.lic ?? ''}><option value="">Tüm lisanslar</option><option value="afad">AFAD akrediteli</option><option value="ilkyardim">İlk yardım lisanslı</option><option value="telsiz">Telsiz lisanslı</option></select>
         <select name="training" defaultValue={sp.training ?? '0'}><option value="0">Tüm eğitimler</option>{trainings.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
-        <button className="btn">Filtrele</button>
+        <button className="btn">🔍 Filtrele</button>
         {filtered && <Link className="btn btn-ghost" href="/uyeler">Temizle</Link>}
       </form>
       <div className="member-grid">

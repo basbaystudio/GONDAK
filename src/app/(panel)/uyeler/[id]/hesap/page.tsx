@@ -25,7 +25,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
   const loginUrl = `https://${host}${BASE}/`;
   return (
     <>
-      <PageHead title={`${m.first_name} ${m.last_name} · Giriş & Roller`}><Link className="btn btn-ghost" href={`/uyeler/${id}`}>Üye kartına dön</Link></PageHead>
+      <PageHead title={`${m.first_name} ${m.last_name} · Giriş & Roller`}><Link className="btn btn-ghost" href={`/uyeler/${id}`}>👤 Üye kartına dön</Link></PageHead>
       {sp.err && <div className="alert alert-error">{sp.err}</div>}
       {cred && (
         <Card title="Giriş bilgileri" className="credential">
@@ -77,7 +77,7 @@ export default async function AccountPage({ params, searchParams }: { params: Pr
                 <label key={r.id} className="check role-check"><input type="checkbox" name="roles" value={r.id} defaultChecked={mine.has(r.id)} />
                   <span><strong>{r.name}</strong><br /><span className="muted small">{r.description}</span></span></label>
               ))}
-              <Submit>Rolleri kaydet</Submit>
+              <Submit>💾 Yetkileri kaydet</Submit>
             </form>
           </Card>
         )}

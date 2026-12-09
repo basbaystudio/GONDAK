@@ -20,7 +20,7 @@ export function ItemForm({ item }: { item: Record<string, any> | null }) {
         <label>Sonraki bakım<input type="date" name="next_maintenance" defaultValue={f.next_maintenance ?? ''} /></label>
         <label>Son kullanma tarihi<input type="date" name="expiry_date" defaultValue={f.expiry_date ?? ''} /></label>
         <label className="span-2">Notlar<textarea name="notes" rows={2} defaultValue={f.notes ?? ''} /></label>
-        <Submit>Kaydet</Submit>
+        <Submit>💾 Kaydet</Submit>
       </form>
     </Card>
   );

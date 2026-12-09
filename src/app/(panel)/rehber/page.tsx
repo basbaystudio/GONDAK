@@ -22,7 +22,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
     where t.badge_key is not null and t.is_active and (mt.expiry_date is null or mt.expiry_date >= current_date)`;
   return (
     <>
-      <PageHead title="Üye Rehberi" sub={`${rows.length} aktif üye · iletişim bilgileri`} />
+      <PageHead title="Üye Rehberi" sub={`${rows.length} aktif üyenin telefonu burada. Aramak için numaraya dokunun.`} />
       <div className="filters"><RowFilter selector=".dir-card" placeholder="İsim, birim, telefon veya destek alanı ara (örn. fotoğraf)" /></div>
       {units.length > 0 && <div className="tabs tabs-wrap">
         <Link className={`tab ${!birim ? 'active' : ''}`} href="/rehber">Tümü</Link>

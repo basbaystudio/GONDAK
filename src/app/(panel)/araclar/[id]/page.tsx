@@ -21,7 +21,7 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
   return (
     <>
       <PageHead title={v.plate} sub={`${v.name ?? ''}${v.model_year ? ` (${v.model_year})` : ''} · ${VEHICLE_STATUS[v.status]}`}>
-        <Link className="btn" href={`/araclar/${id}?duzenle=1#vehicle-form`}>Düzenle</Link>
+        <Link className="btn" href={`/araclar/${id}?duzenle=1#vehicle-form`}>✏️ Düzenle</Link>
         <Link className="btn btn-ghost" href="/araclar">Araçlar</Link>
       </PageHead>
       {(await searchParams).duzenle && <VehicleForm v={v} />}

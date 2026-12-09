@@ -24,7 +24,7 @@ export default async function OperationPage({ params, searchParams }: { params: 
     <>
       <PageHead title={op.title} sub={`${OP_KINDS[op.kind]} · ${fmtDateTime(op.start_at)}${op.end_at ? ' – ' + fmtDateTime(op.end_at) : ''}${op.location ? ' · ' + op.location : ''}`}>
         {op.callout_id && <Link className="btn btn-ghost" href={`/acil/${op.callout_id}`}>Acil çağrı</Link>}
-        {manage && <Link className="btn" href={`/gorevler/${id}?duzenle=1#op-form`}>Düzenle</Link>}
+        {manage && <Link className="btn" href={`/gorevler/${id}?duzenle=1#op-form`}>✏️ Düzenle</Link>}
         <Link className="btn btn-ghost" href="/gorevler">Tüm görevler</Link>
       </PageHead>
       {(await searchParams).duzenle && manage && <OperationForm op={op} />}
@@ -54,7 +54,7 @@ export default async function OperationPage({ params, searchParams }: { params: 
                 );
               })}</tbody>
             </table></div>
-            <Submit>Katılımcıları kaydet</Submit>
+            <Submit>💾 Katılımcıları kaydet</Submit>
           </form>
           <hr />
           <form action={deleteOperationAction}><Hidden id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Görev kaydı silinsin mi?">Görev kaydını sil</Submit></form>

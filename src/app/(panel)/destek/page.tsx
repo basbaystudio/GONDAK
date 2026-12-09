@@ -26,7 +26,7 @@ export default async function SupportAreasPage({ searchParams }: { searchParams:
   const max = Math.max(1, ...areas.map((a) => a.n));
   return (
     <>
-      <PageHead title="Destek Alanları" sub={`Üyelerin derneğe katkı verebileceği konular · ${st.answered}/${st.total} aktif üye seçim yaptı`} />
+      <PageHead title="Kim Neye Destek Olur?" sub={`Üyelerin "şu konuda yardım edebilirim" dediği alanlar. ${st.total} aktif üyeden ${st.answered} kişi seçim yaptı.`} />
       <div className="grid-2">
         <Card title="Alanlar">
           <ul className="area-bars">
@@ -63,7 +63,7 @@ export default async function SupportAreasPage({ searchParams }: { searchParams:
                 <label>Alan adı *<input name="name" required maxLength={80} defaultValue={e?.name ?? ''} /></label>
                 <label>Tür<select name="category" defaultValue={e?.category ?? 'Saha'}><option value="Saha">Sahada</option><option value="Destek">Masa başı / destek</option></select></label>
                 {e && <label className="check"><input type="checkbox" name="is_active" value="1" defaultChecked={!!e.is_active} /> Aktif (üyeler seçebilir)</label>}
-                <Submit>Kaydet</Submit>
+                <Submit>💾 Kaydet</Submit>
               </form>
             </Card>
           )}

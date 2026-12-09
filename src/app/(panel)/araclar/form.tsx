@@ -20,7 +20,7 @@ export function VehicleForm({ v }: { v: Record<string, any> | null }) {
         <label>Sonraki bakım tarihi<input type="date" name="next_service_date" defaultValue={f.next_service_date ?? ''} /></label>
         <label>Sonraki bakım km<input type="number" name="next_service_km" min={0} defaultValue={f.next_service_km ?? ''} /></label>
         <label className="span-2">Notlar<textarea name="notes" rows={2} defaultValue={f.notes ?? ''} /></label>
-        <Submit>Kaydet</Submit>
+        <Submit>💾 Kaydet</Submit>
       </form>
     </Card>
   );

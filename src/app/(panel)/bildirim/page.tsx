@@ -19,7 +19,7 @@ export default async function NotifyPage() {
   ]);
   return (
     <>
-      <PageHead title="Anlık Bildirim" sub={`${st.members} üye, ${st.devices} cihazda bildirim açık`} />
+      <PageHead title="Telefona Bildirim Gönder" sub={`Yazdığınız mesaj üyelerin telefonuna bildirim olarak düşer. ${st.members} üye bildirimleri açmış.`} />
       <div className="grid-2">
         <Card title="Bildirim gönder">
           <form action={sendNotificationAction} className="form">
@@ -34,7 +34,7 @@ export default async function NotifyPage() {
               <option value="/">Ana sayfa</option><option value="/takvim">Etkinlik takvimi</option><option value="/duyurular">Duyurular</option><option value="/acil">Acil çağrılar</option>
             </select></label>
             <label className="check"><input type="checkbox" name="urgent" value="1" /> Acil (ekranda kalır, titreşir)</label>
-            <Submit confirm="Bildirim gönderilsin mi?">Gönder</Submit>
+            <Submit confirm="Bildirim gönderilsin mi?">📤 Gönder</Submit>
           </form>
         </Card>
         <Card title="Bildirimi kapalı aktif üyeler" count={missing.length}>

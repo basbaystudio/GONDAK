@@ -22,7 +22,7 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
   const e = rows.find((r) => r.id === edit);
   return (
     <>
-      <PageHead title="Sözleşme ve Feragatnameler" sub="Üye imza kayıtları üye kartından işlenir" />
+      <PageHead title="İmzalanacak Belgeler" sub="Üyelerin imzalaması gereken sözleşme ve feragatnameler. Kimin imzaladığı üye kartından işlenir." />
       <div className="grid-2">
         <Card title="Belgeler">
           <div className="table-wrap"><table className="table">
@@ -31,7 +31,7 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
               <tr key={a.id} className={a.is_active ? '' : 'muted'}>
                 <td><b>{a.title}</b>{a.version && <span className="muted small"> v{a.version}</span>} {a.is_required && <span className="badge badge-warn">Zorunlu</span>}</td>
                 <td>{KINDS[a.kind] ?? a.kind}</td><td>{a.signed} / {active}</td>
-                <td><Link className="btn btn-sm btn-ghost" href={`/sozlesmeler?duzenle=${a.id}`}>Düzenle</Link></td>
+                <td><Link className="btn btn-sm btn-ghost" href={`/sozlesmeler?duzenle=${a.id}`}>✏️ Düzenle</Link></td>
               </tr>
             ))}</tbody>
           </table></div>
@@ -45,7 +45,7 @@ export default async function AgreementsPage({ searchParams }: { searchParams: P
             <label>Açıklama<textarea name="description" rows={2} defaultValue={e?.description ?? ''} /></label>
             <label className="check"><input type="checkbox" name="is_required" value="1" defaultChecked={e ? !!e.is_required : true} /> Her aktif üye imzalamalı</label>
             {e && <label className="check"><input type="checkbox" name="is_active" value="1" defaultChecked={!!e.is_active} /> Aktif</label>}
-            <div className="actions"><Submit>Kaydet</Submit>{e && <Link className="btn btn-ghost" href="/sozlesmeler">Vazgeç</Link>}</div>
+            <div className="actions"><Submit>💾 Kaydet</Submit>{e && <Link className="btn btn-ghost" href="/sozlesmeler">Vazgeç</Link>}</div>
           </form>
         </Card>
       </div>

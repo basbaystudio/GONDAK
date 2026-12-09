@@ -22,10 +22,10 @@ export default async function OperationsPage({ searchParams }: { searchParams: P
   ]);
   return (
     <>
-      <PageHead title="Görev Kayıtları" sub={`${year}: ${tot.ops} görev · ${tot.hours} gönüllü saati`}>
+      <PageHead title="Görevler (operasyonlar)" sub={`Katıldığımız arama kurtarma ve destek görevleri. ${year}: ${tot.ops} görev, ${tot.hours} gönüllü saati.`}>
         <Link className="btn btn-ghost" href={`/gorevler?yil=${year - 1}`}>‹ {year - 1}</Link>
         {year < Number(today().slice(0, 4)) && <Link className="btn btn-ghost" href={`/gorevler?yil=${year + 1}`}>{year + 1} ›</Link>}
-        {has(u, 'operations.manage') && <Link className="btn btn-primary" href="/gorevler?yeni=1#op-form">+ Görev kaydı</Link>}
+        {has(u, 'operations.manage') && <Link className="btn btn-primary" href="/gorevler?yeni=1#op-form">➕ Görev ekle</Link>}
       </PageHead>
       {sp.yeni && has(u, 'operations.manage') && <OperationForm op={null} />}
       <div className="grid-2">

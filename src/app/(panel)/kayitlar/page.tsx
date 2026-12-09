@@ -19,7 +19,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const qs = (p: number) => `/kayitlar?s=${p}${q ? '&q=' + encodeURIComponent(q) : ''}`;
   return (
     <>
-      <PageHead title="İşlem Kayıtları" sub="Kim, ne zaman, ne yaptı" />
+      <PageHead title="Kim Ne Yaptı? (Kayıtlar)" sub="Panelde yapılan her değişiklik burada: kim, ne zaman, ne yaptı." />
       <Card>
         <form className="filters"><input name="q" defaultValue={q} placeholder="İşlem, kişi veya ayrıntı ara" /><button className="btn">Ara</button></form>
         <div className="table-wrap"><table className="table">

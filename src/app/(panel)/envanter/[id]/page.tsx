@@ -24,7 +24,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
   return (
     <>
       <PageHead title={i.name} sub={[i.category, i.serial_no && 'SN ' + i.serial_no].filter(Boolean).join(' · ')}>
-        <Link className="btn" href={`/envanter/${id}?duzenle=1#item-form`}>Düzenle</Link>
+        <Link className="btn" href={`/envanter/${id}?duzenle=1#item-form`}>✏️ Düzenle</Link>
         <Link className="btn btn-ghost" href="/envanter">Envanter</Link>
       </PageHead>
       {(await searchParams).duzenle && <ItemForm item={i} />}
@@ -47,7 +47,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
               <Hidden id={id} />
               <label>Üye<select name="member_id" defaultValue={i.assigned_to ?? ''}><option value="">— Depoya iade —</option>{members.map((m) => <option key={m.id} value={m.id}>{m.first_name} {m.last_name}</option>)}</select></label>
               <label>Not<input name="note" maxLength={300} /></label>
-              <Submit>Kaydet</Submit>
+              <Submit>💾 Kaydet</Submit>
             </form>
           </Card>
           <Card title="Bakım yapıldı">

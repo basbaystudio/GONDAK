@@ -31,7 +31,7 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
 
   return (
     <>
-      <PageHead title="Duyurular" sub="Dernek içi duyurular">
+      <PageHead title="Duyurular" sub="Dernekten herkese yapılan duyurular. Okuduktan sonra 'Okudum' butonuna basın.">
         {manage && <Link className="btn btn-ghost" href={showOld ? '/duyurular' : '/duyurular?eski=1'}>{showOld ? 'Güncel duyurular' : 'Süresi geçenler dahil'}</Link>}
       </PageHead>
       {manage && (
@@ -67,8 +67,8 @@ export default async function AnnouncementsPage({ searchParams }: { searchParams
             {a.requires_ack && (a.read ? <span className="badge badge-green">✓ Okudum</span> : <form action={ackAction}><Hidden id={a.id} /><Submit className="btn btn-primary btn-sm">Okudum, anladım</Submit></form>)}
             {manage && <>
               <Link className="btn btn-sm btn-ghost" href={`/duyurular?okuyan=${a.id}`}>{a.reads}/{active} okudu</Link>
-              <Link className="btn btn-sm btn-ghost" href={`/duyurular?duzenle=${a.id}#ann-form`}>Düzenle</Link>
-              <form action={deleteAnnouncementAction}><Hidden id={a.id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Duyuru silinsin mi?">Sil</Submit></form>
+              <Link className="btn btn-sm btn-ghost" href={`/duyurular?duzenle=${a.id}#ann-form`}>✏️ Düzenle</Link>
+              <form action={deleteAnnouncementAction}><Hidden id={a.id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Duyuru silinsin mi?">🗑 Sil</Submit></form>
             </>}
           </footer>
         </article>

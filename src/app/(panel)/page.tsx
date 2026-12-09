@@ -61,6 +61,28 @@ export default async function Dashboard() {
       <PageHead title={isSys ? 'Yönetim paneli' : `Merhaba, ${u.first_name}`} sub={`GÖNDAK üye durumu · ${fmtDate(today())}`} />
       <InstallCard />
 
+      <section className="quick" aria-label="Hızlı işlemler">
+        <h2 className="quick-title">Ne yapmak istiyorsunuz?</h2>
+        <div className="quick-grid">
+          {[
+            has(u, 'callout.send') && { href: '/acil', ico: '🚨', t: 'Acil çağrı başlat', d: 'Tüm üyelere anında bildirim', cls: 'q-red' },
+            has(u, 'members.edit') && { href: '/uyeler/yeni', ico: '➕', t: 'Yeni üye ekle', d: 'Ekledikten sonra WhatsApp ile giriş linki gönderilir' },
+            has(u, 'members.view') && { href: '/uyeler', ico: '👥', t: 'Üyeleri gör / düzenle', d: 'Bilgiler, eğitimler, belgeler' },
+            has(u, 'events.manage') && { href: '/takvim?yeni=1#event-form', ico: '🗓', t: 'Etkinlik ekle', d: 'Eğitim, tatbikat, toplantı' },
+            has(u, 'announcements.manage') && { href: '/duyurular', ico: '📢', t: 'Duyuru yaz', d: 'Herkese mesaj' },
+            has(u, 'trainings.manage') && { href: '/egitimler', ico: '🎖', t: 'Eğitimler ve rozetler', d: 'Eğitim ekle, üyelere işle' },
+            { href: '/rehber', ico: '📞', t: 'Üye rehberi', d: 'Telefon numaraları' },
+            { href: '/takvim', ico: '📅', t: 'Takvim', d: 'Yaklaşan etkinlikler' },
+            !isSys && { href: '/profil', ico: '🙋', t: 'Benim bilgilerim', d: 'Müsaitlik, destek alanları, şifre' },
+          ].filter(Boolean).map((q: any) => (
+            <Link key={q.href} href={q.href} className={`quick-tile ${q.cls ?? ''}`}>
+              <span className="q-ico" aria-hidden="true">{q.ico}</span>
+              <span><strong>{q.t}</strong><small>{q.d}</small></span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <section className="stats">
         <div className="stat"><span className="stat-num">{s.total}</span><span className="stat-label">Toplam üye</span></div>
         <div className="stat stat-green"><span className="stat-num">{s.active}</span><span className="stat-label">Aktif</span></div>

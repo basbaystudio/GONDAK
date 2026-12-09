@@ -17,7 +17,7 @@ export default async function CalloutsPage() {
   const [{ ready }] = await sql`select count(*)::int as ready from members where status = 'aktif' and is_operational and not system_account and availability = 'musait'`;
   return (
     <>
-      <PageHead title="Acil Çağrılar" sub={`Şu an müsait operasyonel üye: ${ready}`} />
+      <PageHead title="Acil Çağrı" sub={`Olay olduğunda tüm üyelere telefon bildirimi gönderilir. Şu an müsait operasyonel üye: ${ready}`} />
       {has(u, 'callout.send') && (
         <Card title="🚨 Yeni acil çağrı" className="card-alert">
           <form action={createCalloutAction} className="form form-grid">
@@ -39,7 +39,7 @@ export default async function CalloutsPage() {
           <tbody>{rows.map((c) => (
             <tr key={c.id}><td><Link href={`/acil/${c.id}`}><b>{c.title}</b></Link><br /><span className="muted small">{fmtDateTime(c.created_at)}{c.location ? ' · ' + c.location : ''}</span></td>
               <td>{c.status === 'acik' ? <span className="badge badge-red live">AÇIK</span> : <span className="badge badge-gray">Kapalı</span>}</td>
-              <td>{c.go}</td><td>{c.late}</td><td>{c.no}</td><td>{c.mine ? RESP[c.mine] : c.status === 'acik' ? <Link className="btn btn-sm btn-primary" href={`/acil/${c.id}`}>Yanıtla</Link> : '—'}</td></tr>
+              <td>{c.go}</td><td>{c.late}</td><td>{c.no}</td><td>{c.mine ? RESP[c.mine] : c.status === 'acik' ? <Link className="btn btn-sm btn-primary" href={`/acil/${c.id}`}>🚨 Yanıtla</Link> : '—'}</td></tr>
           ))}</tbody>
         </table></div>
       </Card>

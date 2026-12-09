@@ -72,7 +72,7 @@ export default async function TrainingPage({ params }: { params: Promise<{ id: s
                 </label>
               ))}
             </div>
-            <Submit>Seçilenlere işle</Submit>
+            <Submit>✅ Seçtiğim üyelere ekle</Submit>
           </form>
         </Card>
       )}
