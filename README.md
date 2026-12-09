@@ -13,8 +13,9 @@ Telefona uygulama gibi kurulabilir (PWA) ve anlık bildirim gönderebilir.
 | Modül | Açıklama |
 |---|---|
 | **Üyeler** | Kimlik, iletişim, kan grubu, ilaç/alerji, katılım tarihi, aktif/pasif, operasyonel, AFAD akreditasyonu, ilk yardım ve telsiz lisansı, fotoğraf, belgeler, sözleşme ve feragatname imzaları |
-| **Üye Rehberi** | Tüm üyeler birbirinin telefonunu ve e-postasını görür (arama, WhatsApp bağlantısı) |
-| **Acil Çağrı** | Tek tuşla operasyonel üyelere acil bildirim. Üyeler “Geliyorum / X dk sonra / Gelemiyorum” der, canlı pano 15 saniyede bir yenilenir. Kapatınca görev kaydına dönüşür |
+| **Birimler** | Her üye bir birime bağlanır (Arama Kurtarma, Sağlık / İlk Yardım, Lojistik, Haberleşme, Eğitim, Sosyal Medya…), birim sorumlusu, birim başına aktif / operasyonel / müsait sayısı. Birimler serbestçe eklenip düzenlenir |
+| **Üye Rehberi** | Tüm üyeler birbirinin telefonunu ve e-postasını görür (arama, WhatsApp bağlantısı), birime göre süzülebilir |
+| **Acil Çağrı** | Tek tuşla operasyonel üyelere, tüm üyelere ya da yalnızca bir birime acil bildirim. Üyeler “Geliyorum / X dk sonra / Gelemiyorum” der, canlı pano 15 saniyede bir yenilenir. Kapatınca görev kaydına dönüşür |
 | **Müsaitlik** | Her üye durumunu bildirir (müsait, meşgul, şehir dışı, hasta, izinli) |
 | **Görev Kayıtları** | Operasyon, arama, tatbikat ve nöbetler; kim katıldı, kaç saat (yıllık gönüllü saati) |
 | **Eğitimler** | Eğitim kataloğu, geçerlilik süresi, temel eğitimler, **rozet görselleri**, yeterlilik matrisi (üye × eğitim) |
@@ -24,7 +25,7 @@ Telefona uygulama gibi kurulabilir (PWA) ve anlık bildirim gönderebilir.
 | **Malzeme & Envanter** | Zimmet, iade, bakım ve son kullanma takibi, hareket geçmişi |
 | **Araçlar** | Muayene, trafik sigortası, kasko, bakım tarihi/km, kullanım ve gider kaydı |
 | **Aidat** | Yıllık aidat tutarı, ödeme kaydı, ödeyen / ödemeyen listesi |
-| **Anlık Bildirim** | Uygulamayı ana ekrana ekleyenlere bildirim (tüm / operasyonel / rol bazlı) |
+| **Anlık Bildirim** | Uygulamayı ana ekrana ekleyenlere bildirim (tüm / operasyonel / birim / rol bazlı) |
 | **Otomatik hatırlatmalar** | Belge, eğitim, lisans, malzeme ve araç süreleri dolmadan 30 gün, 7 gün kala ve son gün bildirim; yarınki etkinlik hatırlatması |
 | **Excel'den aktarım** | Şablonu indir, doldur, önizle, aktar (TC doğrulama, tekrar kontrolü) |
 | **Yedekleme** | Her ayın 1'inde otomatik yedek (son 12 saklanır), istenince elle yedek |
@@ -42,6 +43,7 @@ Telefona uygulama gibi kurulabilir (PWA) ve anlık bildirim gönderebilir.
 | *(rolsüz üye)* | Kendi profili, rehber, takvim, duyurular, acil çağrı yanıtı |
 
 Roller ve yetkiler **Roller** sayfasından değiştirilebilir, yeni rol eklenebilir.
+Rol paneldeki **yetkiyi**, birim ise üyenin dernekteki **görev yerini** belirler; ikisi birbirinden bağımsızdır.
 
 ## Güvenlik
 

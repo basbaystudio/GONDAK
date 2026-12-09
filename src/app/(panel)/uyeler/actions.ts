@@ -26,7 +26,7 @@ export async function saveMemberAction(fd: FormData) {
     join_date: cleanDate(fd.get('join_date')),
     status: fd.get('status') === 'pasif' ? 'pasif' : 'aktif',
     is_operational: !!fd.get('is_operational'),
-    team: s(fd, 'team', 80),
+    unit_id: Number(fd.get('unit_id')) || null,
     afad_accredited: !!fd.get('afad_accredited'), afad_no: s(fd, 'afad_no', 60), afad_date: cleanDate(fd.get('afad_date')), afad_expiry: cleanDate(fd.get('afad_expiry')),
     first_aid: !!fd.get('first_aid'), first_aid_no: s(fd, 'first_aid_no', 60), first_aid_expiry: cleanDate(fd.get('first_aid_expiry')),
     radio: !!fd.get('radio'), radio_class: s(fd, 'radio_class', 40), radio_callsign: s(fd, 'radio_callsign', 30), radio_no: s(fd, 'radio_no', 60), radio_expiry: cleanDate(fd.get('radio_expiry')),

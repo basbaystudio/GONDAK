@@ -13,7 +13,7 @@ export const COLUMNS = [
   { key: 'birth_date', label: 'Doğum Tarihi', ex: '15.04.1990' },
   { key: 'join_date', label: 'Katılım Tarihi', ex: '01.09.2015' },
   { key: 'blood_type', label: 'Kan Grubu', ex: 'A Rh+' },
-  { key: 'team', label: 'Ekip', ex: 'Arama' },
+  { key: 'unit', label: 'Birim', ex: 'Arama Kurtarma' },
   { key: 'status', label: 'Durum (aktif/pasif)', ex: 'aktif' },
   { key: 'is_operational', label: 'Operasyonel (evet/hayır)', ex: 'evet' },
   { key: 'profession', label: 'Meslek', ex: '' },
@@ -36,7 +36,7 @@ export async function templateXlsx(): Promise<Buffer> {
   ws.getColumn('phone').numFmt = '@';
   const info = wb.addWorksheet('Açıklama');
   info.addRows([['GÖNDAK üye aktarım şablonu'], [''], ['* işaretli sütunlar zorunludur. Örnek satırı silip kendi üyelerinizi yazın.'],
-    ['Tarihler GG.AA.YYYY biçiminde yazılabilir.'], [`Kan grubu: ${BLOOD_TYPES.join(', ')}`], ['TC Kimlik No varsa doğrulanır ve şifreli saklanır; aynı TC ile kayıtlı üye varsa satır atlanır.'],
+    ['Tarihler GG.AA.YYYY biçiminde yazılabilir.'], ['Birim adı paneldeki birimlerle eşleştirilir; olmayan birim aktarımda otomatik oluşturulur.'], [`Kan grubu: ${BLOOD_TYPES.join(', ')}`], ['TC Kimlik No varsa doğrulanır ve şifreli saklanır; aynı TC ile kayıtlı üye varsa satır atlanır.'],
     ['Sağlık bilgileri (ilaç, alerji) güvenlik nedeniyle Excel ile aktarılmaz; üye kartından girilir.']]);
   info.getColumn(1).width = 100;
   return Buffer.from(await wb.xlsx.writeBuffer());
@@ -73,7 +73,7 @@ export async function parseXlsx(buf: Buffer): Promise<ImportRow[]> {
   const colMap = new Map<number, string>();
   header.eachCell((cell, col) => {
     const h = norm(cellText(cell.value));
-    const c = COLUMNS.find((x) => norm(x.label) === h || norm(x.label.replace(/\s*\(.*\)/, '')) === h);
+    const c = h === 'ekip' ? COLUMNS.find((x) => x.key === 'unit') : COLUMNS.find((x) => norm(x.label) === h || norm(x.label.replace(/\s*\(.*\)/, '')) === h);
     if (c) colMap.set(col, c.key);
   });
   if (![...colMap.values()].includes('first_name') || ![...colMap.values()].includes('last_name')) throw new Error('“Ad” ve “Soyad” sütunları bulunamadı. Lütfen şablonu kullanın.');

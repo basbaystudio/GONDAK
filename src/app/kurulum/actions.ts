@@ -38,6 +38,9 @@ export async function installAction(fd: FormData) {
       ];
       for (const [n, cat, v, core] of list) await tx`insert into trainings (name, category, validity_months, is_core) values (${n}, ${cat}, ${v}, ${core})`;
     }
+    const [{ un }] = await tx`select count(*)::int as un from units`;
+    if (!un) for (const [i, n] of ['Arama Kurtarma', 'Sağlık / İlk Yardım', 'Lojistik', 'Haberleşme', 'Eğitim', 'Sosyal Medya ve Tanıtım'].entries())
+      await tx`insert into units (name, sort) values (${n}, ${i})`;
     const [{ a }] = await tx`select count(*)::int as a from agreements`;
     if (!a) for (const [title, kind] of [['Gönüllü Üyelik Sözleşmesi', 'sozlesme'], ['Sorumluluk Feragatnamesi', 'feragatname'], ['KVKK Aydınlatma ve Açık Rıza Metni', 'sozlesme']])
       await tx`insert into agreements (title, kind, version) values (${title}, ${kind}, '1')`;

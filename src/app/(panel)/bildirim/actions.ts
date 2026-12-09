@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { sql } from '@/lib/db';
 import { requirePerm } from '@/lib/auth';
 import { audit } from '@/lib/audit';
-import { notifyAndLog, activeMemberIds } from '@/lib/push';
+import { notifyAndLog, activeMemberIds, unitMemberIds } from '@/lib/push';
 
 const TARGETS: Record<string, string> = { active: 'Aktif üyeler', operational: 'Operasyonel üyeler', all: 'Tüm hesaplar', role: 'Rol' };
 
@@ -21,6 +21,11 @@ export async function sendNotificationAction(fd: FormData) {
     const [r] = await sql`select name from roles where id = ${rid}`;
     ids = (await sql`select m.id from members m join member_roles mr on mr.member_id = m.id where mr.role_id = ${rid} and m.login_enabled`).map((x) => x.id);
     label = 'Rol: ' + (r?.name ?? '?');
+  } else if (target === 'unit') {
+    const uid = Number(fd.get('unit_id'));
+    const [un] = await sql`select name from units where id = ${uid}`;
+    ids = await unitMemberIds(uid);
+    label = 'Birim: ' + (un?.name ?? '?');
   } else ids = await activeMemberIds(target === 'operational' ? 'operational' : target === 'all' ? 'all' : 'active');
   const r = await notifyAndLog(ids, title, body, safeLink, label, u.id, !!fd.get('urgent'));
   await audit('notify.send', 'notification', null, `${label}: ${title} (${r.ok}/${r.ok + r.fail})`);

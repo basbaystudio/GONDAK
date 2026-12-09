@@ -30,6 +30,8 @@ export async function previewImportAction(_prev: PreviewState, fd: FormData): Pr
     if (r.tc) seen.add(String(r.tc));
     if (r.member_no && existingNo.has(String(r.member_no))) r._errors.push('Üye no kullanımda');
   }
+  const units = new Map((await sql`select id, name from units`).map((x) => [x.name.toLocaleLowerCase('tr'), x.name]));
+  for (const r of rows) if (r.unit) { const k = String(r.unit).trim().toLocaleLowerCase('tr'); r.unit = units.get(k) ?? String(r.unit).trim().slice(0, 80); r._newUnit = !units.has(k); }
   const ok = rows.filter((r) => !r._errors.length);
   const token = ok.length ? enc(JSON.stringify({ at: Date.now(), rows: ok })) ?? undefined : undefined;
   // Önizlemede TC'nin yalnızca son 4 hanesi gösterilir
@@ -42,6 +44,14 @@ export async function commitImportAction(fd: FormData) {
   try { data = JSON.parse(dec(String(fd.get('token') ?? '')) ?? ''); } catch { redirect('/uyeler/aktar?err=' + encodeURIComponent('Önizleme geçersiz, dosyayı tekrar yükleyin.')); }
   if (Date.now() - data.at > 30 * 60 * 1000) redirect('/uyeler/aktar?err=' + encodeURIComponent('Önizlemenin süresi doldu, dosyayı tekrar yükleyin.'));
   let added = 0, skipped = 0;
+  const unitIds = new Map((await sql`select id, name from units`).map((x) => [x.name.toLocaleLowerCase('tr'), x.id as number]));
+  const unitId = async (name: unknown) => {
+    const n = String(name ?? '').trim().slice(0, 80);
+    if (!n) return null;
+    const k = n.toLocaleLowerCase('tr');
+    if (!unitIds.has(k)) unitIds.set(k, (await sql`insert into units (name, sort) values (${n}, 99) on conflict (name) do update set name = excluded.name returning id`)[0].id);
+    return unitIds.get(k)!;
+  };
   for (const r of data.rows) {
     const tc = r.tc ? String(r.tc) : null;
     const row = {
@@ -49,7 +59,7 @@ export async function commitImportAction(fd: FormData) {
       tc_enc: tc ? enc(tc) : null, tc_hash: tc ? blindIndex(tc) : null,
       member_no: (r.member_no as string) || null, phone: (r.phone as string)?.slice(0, 30) || null, email: (r.email as string)?.slice(0, 150) || null,
       birth_date: r.birth_date || null, join_date: r.join_date || null, blood_type: r.blood_type || null,
-      team: (r.team as string)?.slice(0, 80) || null, status: r.status === 'pasif' ? 'pasif' : 'aktif', is_operational: !!r.is_operational,
+      unit_id: await unitId(r.unit), status: r.status === 'pasif' ? 'pasif' : 'aktif', is_operational: !!r.is_operational,
       profession: (r.profession as string)?.slice(0, 120) || null, address: (r.address as string) || null,
       emergency_name: (r.emergency_name as string)?.slice(0, 120) || null, emergency_phone: (r.emergency_phone as string)?.slice(0, 30) || null,
       driving_license: (r.driving_license as string)?.slice(0, 40) || null,

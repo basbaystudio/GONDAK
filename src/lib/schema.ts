@@ -25,7 +25,6 @@ create table if not exists members (
   join_date date,
   status varchar(10) not null default 'aktif',
   is_operational boolean not null default false,
-  team varchar(80),
   afad_accredited boolean not null default false,
   afad_no varchar(60), afad_date date, afad_expiry date,
   first_aid boolean not null default false,
@@ -49,6 +48,18 @@ create table if not exists members (
   updated_at timestamptz not null default now()
 );
 create index if not exists ix_members_status on members(status);
+
+-- Birimler (Arama Kurtarma, Sağlık, Lojistik…). Rollerden ayrıdır: rol panel yetkisi, birim dernek içi görev yeridir.
+create table if not exists units (
+  id serial primary key,
+  name varchar(80) not null unique,
+  description varchar(255),
+  leader_id int references members(id) on delete set null,
+  sort int not null default 0,
+  is_active boolean not null default true
+);
+alter table members add column if not exists unit_id int references units(id) on delete set null;
+create index if not exists ix_members_unit on members(unit_id);
 
 create table if not exists roles (
   id serial primary key,

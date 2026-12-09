@@ -25,7 +25,7 @@ function Lic({ has: h, no, expiry, extra }: { has: boolean; no?: string; expiry?
 
 export async function MemberView({ id, self = false }: { id: number; self?: boolean }) {
   const u = await requireUser();
-  const [m] = await sql`select * from members where id = ${id}`;
+  const [m] = await sql`select m.*, un.name as unit_name from members m left join units un on un.id = m.unit_id where m.id = ${id}`;
   if (!m) notFound();
   if (!canViewMember(u, id)) notFound();
   const isSelf = u.id === id;
@@ -61,7 +61,7 @@ export async function MemberView({ id, self = false }: { id: number; self?: bool
         <Avatar m={m as any} cls="avatar-xl" />
         <div className="ph-body">
           <h1>{m.first_name} {m.last_name}</h1>
-          <p className="muted">{m.member_no ? `Üye No: ${m.member_no} · ` : ''}{m.team ?? ''}</p>
+          <p className="muted">{m.member_no ? `Üye No: ${m.member_no} · ` : ''}{m.unit_name ? <Link href={`/birimler/${m.unit_id}`}>{m.unit_name}</Link> : ''}</p>
           <div className="tags">
             <span className={`badge ${m.status === 'aktif' ? 'badge-green' : 'badge-gray'}`}>{m.status === 'aktif' ? 'Aktif' : 'Pasif'}</span>
             <span className={`badge ${m.is_operational ? 'badge-yellow' : 'badge-gray'}`}>{m.is_operational ? 'Operasyonel' : 'Operasyonel değil'}</span>
@@ -109,7 +109,7 @@ export async function MemberView({ id, self = false }: { id: number; self?: bool
             {m.join_date && <Kv label="Üyelik süresi">{Math.floor((Date.parse(today()) - Date.parse(m.join_date)) / (365.25 * 864e5))} yıl</Kv>}
             <Kv label="Durum">{m.status === 'aktif' ? 'Aktif' : 'Pasif'}</Kv>
             <Kv label="Operasyonel">{m.is_operational ? 'Evet' : 'Hayır'}</Kv>
-            <Kv label="Ekip / Birim">{m.team}</Kv>
+            <Kv label="Birim">{m.unit_name}</Kv>
             <Kv label="Müsaitlik">{AVAILABILITY[m.availability]}</Kv>
             <Kv label="Görev sayısı / saati">{ops.length ? `${ops.length} görev · ${opHours} saat` : null}</Kv>
             {has(u, 'members.edit') && m.notes && <Kv label="Notlar">{m.notes}</Kv>}

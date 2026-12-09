@@ -12,12 +12,14 @@ export const metadata = { title: 'Acil Çağrı' };
 export default async function CalloutPage({ params }: { params: Promise<{ id: string }> }) {
   const u = await requireUser();
   const id = Number((await params).id) || 0;
-  const [c] = await sql`select c.*, m.first_name, m.last_name from callouts c left join members m on m.id = c.created_by where c.id = ${id}`;
+  const [c] = await sql`select c.*, m.first_name, m.last_name, un.name as unit_name from callouts c left join members m on m.id = c.created_by
+    left join units un on c.audience = 'unit:' || un.id where c.id = ${id}`;
   if (!c) notFound();
-  const people = await sql`select m.id, m.first_name, m.last_name, m.photo_key, m.phone, m.blood_type, m.availability, m.is_operational,
+  const people = await sql`select m.id, m.first_name, m.last_name, m.photo_key, un.name as unit_name, m.phone, m.blood_type, m.availability, m.is_operational,
       r.response, r.eta_minutes, r.note, r.updated_at
-    from members m left join callout_responses r on r.member_id = m.id and r.callout_id = ${id}
-    where not m.system_account and m.status = 'aktif' and (r.member_id is not null or ${c.audience} = 'all' or m.is_operational)
+    from members m left join units un on un.id = m.unit_id left join callout_responses r on r.member_id = m.id and r.callout_id = ${id}
+    where not m.system_account and m.status = 'aktif' and (r.member_id is not null or ${c.audience} = 'all'
+      or (${c.audience} = 'operational' and m.is_operational) or ${c.audience} = 'unit:' || m.unit_id)
     order by r.updated_at nulls last, m.first_name`;
   const mine = people.find((p) => p.id === u.id);
   const open = c.status === 'acik';
@@ -28,7 +30,7 @@ export default async function CalloutPage({ params }: { params: Promise<{ id: st
   return (
     <>
       {open && <AutoRefresh seconds={15} />}
-      <PageHead title={<>{open && <span className="badge badge-red live">AÇIK</span>} {c.title}</>} sub={`${fmtDateTime(c.created_at)} · ${c.first_name ?? ''} ${c.last_name ?? ''} · ${c.audience === 'all' ? 'Tüm aktif üyeler' : 'Operasyonel üyeler'}`}>
+      <PageHead title={<>{open && <span className="badge badge-red live">AÇIK</span>} {c.title}</>} sub={`${fmtDateTime(c.created_at)} · ${c.first_name ?? ''} ${c.last_name ?? ''} · ${c.unit_name ? `${c.unit_name} birimi` : c.audience === 'all' ? 'Tüm aktif üyeler' : 'Operasyonel üyeler'}`}>
         <Link className="btn btn-ghost" href="/acil">Tüm çağrılar</Link>
       </PageHead>
       <div className="grid-2">
@@ -66,7 +68,7 @@ export default async function CalloutPage({ params }: { params: Promise<{ id: st
                 <li key={p.id} className="board-card">
                   <Avatar m={p as any} />
                   <div>
-                    <strong>{p.first_name} {p.last_name}</strong>
+                    <strong>{p.first_name} {p.last_name}</strong>{p.unit_name && <span className="muted small"> · {p.unit_name}</span>}
                     <div className="small muted">
                       {p.response === 'gecikmeli' && <b>~{p.eta_minutes} dk · </b>}
                       {p.phone && <a href={`tel:${p.phone.replace(/[^\d+]/g, '')}`}>{p.phone}</a>}

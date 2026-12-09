@@ -428,3 +428,15 @@ form.inline { display: inline; }
 @keyframes live { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 .page-head h1 .badge { font-size: .8rem; margin-right: .4rem; }
 .matrix thead th { height: auto; min-height: 150px; padding-top: .5rem; }
+
+/* Birimler */
+.unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .9rem; margin-bottom: 1rem; }
+.unit-card { display: block; text-decoration: none; color: inherit; border-top: 4px solid var(--yellow); transition: transform .12s, box-shadow .12s; }
+.unit-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(17,17,17,.08); }
+.unit-card h2 { margin: 0 0 .3rem; font-size: 1.05rem; padding: 0; border: 0; }
+.unit-card.unit-none { border-top-color: var(--muted); background: var(--surface-2); }
+.unit-stats { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .85rem; color: var(--muted); margin-top: .5rem; }
+.unit-stats b { color: var(--ink); font-size: 1.05rem; }
+.check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .35rem .9rem; margin: .5rem 0 1rem; }
+.tabs-wrap { flex-wrap: wrap; }
+.form-grid > .btn, .form-grid > button { align-self: end; justify-self: start; }

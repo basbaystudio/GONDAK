@@ -8,7 +8,7 @@ function Btn({ children, cls = 'btn btn-primary' }: { children: React.ReactNode;
   return <button className={cls} disabled={pending}>{pending ? 'Lütfen bekleyin…' : children}</button>;
 }
 
-const COLS: [string, string][] = [['first_name', 'Ad'], ['last_name', 'Soyad'], ['tc', 'TC'], ['member_no', 'No'], ['phone', 'Telefon'], ['join_date', 'Katılım'], ['blood_type', 'Kan'], ['team', 'Ekip'], ['status', 'Durum']];
+const COLS: [string, string][] = [['first_name', 'Ad'], ['last_name', 'Soyad'], ['tc', 'TC'], ['member_no', 'No'], ['phone', 'Telefon'], ['join_date', 'Katılım'], ['blood_type', 'Kan'], ['unit', 'Birim'], ['status', 'Durum']];
 
 export function ImportForm() {
   const [state, action] = useActionState<PreviewState, FormData>(previewImportAction, {});
@@ -32,7 +32,7 @@ export function ImportForm() {
             <tbody>{state.rows.map((r) => (
               <tr key={r._line} className={r._errors.length ? 'row-err' : ''}>
                 <td>{r._line}</td>{COLS.map(([k]) => <td key={k}>{String(r[k] ?? '')}</td>)}<td>{r.is_operational ? 'Evet' : 'Hayır'}</td>
-                <td className="small">{r._errors.join(', ') || '✓'}</td>
+                <td className="small">{r._errors.join(', ') || (r._newUnit ? '✓ (yeni birim oluşturulacak)' : '✓')}</td>
               </tr>
             ))}</tbody>
           </table></div>

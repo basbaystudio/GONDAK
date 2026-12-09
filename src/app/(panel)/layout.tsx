@@ -26,7 +26,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const openCallouts = await sql`
     select c.id, c.title, c.meet_point, c.meet_at from callouts c
     where c.status = 'acik'
-      and (c.audience = 'all' or (c.audience = 'operational' and exists (select 1 from members m where m.id = ${u.id} and m.is_operational)))
+      and (c.audience = 'all' or (c.audience = 'operational' and exists (select 1 from members m where m.id = ${u.id} and m.is_operational))
+        or c.audience = (select 'unit:' || m.unit_id from members m where m.id = ${u.id}))
       and not exists (select 1 from callout_responses r where r.callout_id = c.id and r.member_id = ${u.id})
     order by c.id desc`;
   const [{ unread }] = await sql`
@@ -46,6 +47,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   ];
   const ekip: NavItem[] = [
     p('members.view') && { href: '/uyeler', label: 'Üyeler', icon: <Icon name="users" /> },
+    (p('members.view') || p('members.edit')) && { href: '/birimler', label: 'Birimler', icon: <Icon name="grid" /> },
     (p('members.view') || p('operations.manage')) && { href: '/gorevler', label: 'Görev Kayıtları', icon: <Icon name="flag" /> },
     (p('trainings.manage') || p('members.view')) && { href: '/egitimler/matris', label: 'Yeterlilik Matrisi', icon: <Icon name="grid" /> },
     p('attendance.manage') && { href: '/yoklama', label: 'Toplantı Yoklaması', icon: <Icon name="check" /> },

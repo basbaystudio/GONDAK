@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { sql } from '@/lib/db';
 import { requirePerm, requireUser } from '@/lib/auth';
 import { audit } from '@/lib/audit';
-import { notifyAndLog, activeMemberIds } from '@/lib/push';
+import { notifyAndLog, activeMemberIds, unitMemberIds } from '@/lib/push';
 import { cleanDate, nowLocal } from '@/lib/util';
 
 const enc = encodeURIComponent;
@@ -12,7 +12,10 @@ export async function createCalloutAction(fd: FormData) {
   const u = await requirePerm('callout.send');
   const title = String(fd.get('title') ?? '').trim().slice(0, 200);
   if (!title) redirect('/acil?err=' + enc('Başlık zorunludur.'));
-  const audience = fd.get('audience') === 'all' ? 'all' : 'operational';
+  const aud = String(fd.get('audience') ?? '');
+  const unitId = /^unit:\d+$/.test(aud) ? Number(aud.slice(5)) : 0;
+  const [unit] = unitId ? await sql`select id, name from units where id = ${unitId}` : [];
+  const audience = unit ? `unit:${unit.id}` : aud === 'all' ? 'all' : 'operational';
   const date = cleanDate(fd.get('meet_date'));
   const time = /^\d{2}:\d{2}$/.test(String(fd.get('meet_time'))) ? String(fd.get('meet_time')) : '';
   const [c] = await sql`insert into callouts ${sql({
@@ -22,9 +25,9 @@ export async function createCalloutAction(fd: FormData) {
     meet_point: String(fd.get('meet_point') ?? '').slice(0, 200) || null,
     meet_at: time ? `${date || nowLocal().slice(0, 10)} ${time}:00` : null,
   })} returning id`;
-  const ids = await activeMemberIds(audience === 'all' ? 'active' : 'operational');
+  const ids = unit ? await unitMemberIds(unit.id) : await activeMemberIds(audience === 'all' ? 'active' : 'operational');
   const body = [String(fd.get('location') ?? ''), fd.get('meet_point') ? 'Toplanma: ' + fd.get('meet_point') : '', time ? 'Saat ' + time : ''].filter(Boolean).join(' · ') || 'Yanıt vermek için dokunun.';
-  const r = await notifyAndLog(ids, '🚨 ACİL ÇAĞRI: ' + title, body, `/acil/${c.id}`, audience === 'all' ? 'Acil çağrı · aktif üyeler' : 'Acil çağrı · operasyonel üyeler', u.id, true);
+  const r = await notifyAndLog(ids, '🚨 ACİL ÇAĞRI: ' + title, body, `/acil/${c.id}`, unit ? `Acil çağrı · ${unit.name} birimi` : audience === 'all' ? 'Acil çağrı · aktif üyeler' : 'Acil çağrı · operasyonel üyeler', u.id, true);
   await audit('callout.create', 'callout', c.id, `${title} → ${ids.length} kişi, ${r.ok} cihaz`);
   redirect(`/acil/${c.id}?ok=` + enc(`Çağrı başlatıldı. ${ids.length} kişiye gönderildi (${r.ok} cihaz).`));
 }

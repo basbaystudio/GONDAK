@@ -44,6 +44,11 @@ export async function notifyAndLog(memberIds: number[], title: string, body: str
   return r;
 }
 
+export async function unitMemberIds(unitId: number, operationalOnly = false): Promise<number[]> {
+  const rows = await sql`select id from members where login_enabled and status = 'aktif' and unit_id = ${unitId} ${operationalOnly ? sql`and is_operational` : sql``}`;
+  return rows.map((r) => r.id);
+}
+
 export async function activeMemberIds(filter: 'active' | 'operational' | 'all' = 'active'): Promise<number[]> {
   const rows = filter === 'all'
     ? await sql`select id from members where login_enabled`

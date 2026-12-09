@@ -4,7 +4,7 @@ import { Card, PageHead, Hidden } from '@/components/ui';
 import { Submit } from '@/components/client';
 import { saveMemberAction } from './actions';
 
-export function MemberForm({ m, sens, err }: { m: Record<string, any> | null; sens: boolean; err?: string }) {
+export function MemberForm({ m, sens, err, units }: { m: Record<string, any> | null; sens: boolean; err?: string; units: { id: number; name: string; is_active: boolean }[] }) {
   const d = m ?? { status: 'aktif' };
   const v = (k: string) => (d[k] ?? '') as string;
   return (
@@ -36,7 +36,7 @@ export function MemberForm({ m, sens, err }: { m: Record<string, any> | null; se
             <label>Üye no<input name="member_no" maxLength={20} defaultValue={v('member_no')} /></label>
             <label>Derneğe katılım tarihi<input type="date" name="join_date" defaultValue={v('join_date')} /></label>
             <label>Durum<select name="status" defaultValue={v('status')}><option value="aktif">Aktif</option><option value="pasif">Pasif</option></select></label>
-            <label>Ekip / Birim<input name="team" maxLength={80} defaultValue={v('team')} placeholder="Arama Kurtarma, Lojistik…" /></label>
+            <label>Birim<select name="unit_id" defaultValue={d.unit_id ?? ''}><option value="">— Birim seçilmedi —</option>{units.map((x) => <option key={x.id} value={x.id}>{x.name}{x.is_active ? '' : ' (pasif)'}</option>)}</select></label>
             <label className="check"><input type="checkbox" name="is_operational" value="1" defaultChecked={!!d.is_operational} /> Operasyonel (sahaya çıkabilir)</label>
             <label className="span-2">Notlar (yalnızca yöneticiler görür)<textarea name="notes" rows={2} maxLength={2000} defaultValue={v('notes')} /></label>
           </div>

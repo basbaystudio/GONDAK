@@ -13,7 +13,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
   const [mt] = await sql`select * from meetings where id = ${id}`;
   if (!mt) notFound();
   const rec = new Map((await sql`select * from attendance where meeting_id = ${id}`).map((a) => [a.member_id, a]));
-  const people = await sql`select id, first_name, last_name, photo_key, team, status from members
+  const people = await sql`select members.id, first_name, last_name, photo_key, (select name from units where units.id = members.unit_id) as unit_name, status from members
     where not system_account and (status = 'aktif' or id in (select member_id from attendance where meeting_id = ${id})) order by first_name, last_name`;
   return (
     <form action={saveAttendanceAction} className="form attendance-form">
@@ -37,7 +37,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ id: st
                 <input type="checkbox" name="present" value={p.id} defaultChecked={!!r?.present} className="att-check" />
                 <span className="tick" aria-hidden="true" />
                 <Avatar m={p as any} />
-                <span><strong>{p.first_name} {p.last_name}</strong><br /><span className="muted small">{p.team ?? ''}{p.status === 'pasif' ? ' · Pasif' : ''}</span></span>
+                <span><strong>{p.first_name} {p.last_name}</strong><br /><span className="muted small">{p.unit_name ?? ''}{p.status === 'pasif' ? ' · Pasif' : ''}</span></span>
               </label>
               <label className="att-excuse"><input type="checkbox" name="excused" value={p.id} defaultChecked={!!r?.excused} /> Mazeretli</label>
             </div>
