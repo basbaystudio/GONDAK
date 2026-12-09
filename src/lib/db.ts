@@ -8,12 +8,30 @@ declare global {
   var __gondakSql: postgres.Sql | undefined;
 }
 
+/**
+ * Supabase "transaction" havuzu (6543) aynı bağlantıdan art arda giden sorguların
+ * cevaplarını karıştırabiliyor; sayfalar sonsuza kadar bekliyordu. Aynı adresteki
+ * "session" havuzu (5432) normal bir veritabanı bağlantısı gibi davranır.
+ */
+function sessionPooler(raw: string): string {
+  try {
+    const u = new URL(raw);
+    if (u.hostname.endsWith('pooler.supabase.com') && u.port === '6543') u.port = '5432';
+    return u.toString();
+  } catch {
+    return raw;
+  }
+}
+
 function create() {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error('DATABASE_URL tanımlı değil');
+  const raw = process.env.DATABASE_URL;
+  if (!raw) throw new Error('DATABASE_URL tanımlı değil');
+  const url = sessionPooler(raw);
   const local = /localhost|127\.0\.0\.1/.test(url);
   return postgres(url, {
-    max: local ? 10 : 3,
+    // Her bağlantıda aynı anda tek sorgu: cevaplar asla karışmaz (tip tanımında yok ama destekleniyor)
+    ...({ max_pipeline: 1 } as {}),
+    max: local ? 10 : 2,
     // Sunucusuz ortamda bağlantılar uyutulup uyandırılır: bayat bağlantıyı uzun tutma,
     // bağlanamazsa sonsuza kadar bekleme.
     idle_timeout: 10,
