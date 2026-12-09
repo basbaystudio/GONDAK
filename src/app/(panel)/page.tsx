@@ -1,0 +1,129 @@
+import Link from 'next/link';
+import { requireUser, has } from '@/lib/auth';
+import { sql } from '@/lib/db';
+import { today, addDays, WARN_DAYS, fmtDate, fmtDateTime, TR_MONTHS, AVAILABILITY } from '@/lib/util';
+import { Card, ExpiryBadge, PageHead, MemberLink } from '@/components/ui';
+import { AvailabilityPicker } from './profil/availability';
+
+export const metadata = { title: 'Ana Sayfa' };
+
+export default async function Dashboard() {
+  const u = await requireUser();
+  const limit = addDays(today(), WARN_DAYS);
+  const [s] = await sql`select
+      count(*)::int as total,
+      count(*) filter (where status = 'aktif')::int as active,
+      count(*) filter (where status = 'pasif')::int as passive,
+      count(*) filter (where status = 'aktif' and is_operational)::int as operational,
+      count(*) filter (where status = 'aktif' and is_operational and availability = 'musait')::int as ready,
+      count(*) filter (where afad_accredited)::int as afad,
+      count(*) filter (where first_aid)::int as first_aid,
+      count(*) filter (where radio)::int as radio
+    from members where not system_account`;
+  const [{ tcount }] = await sql`select count(*)::int as tcount from member_trainings`;
+
+  const [me] = await sql`select * from members where id = ${u.id}`;
+  const mine: [string, string][] = [];
+  for (const [col, label] of [['afad_expiry', 'AFAD akreditasyonu'], ['first_aid_expiry', 'İlk yardım belgesi'], ['radio_expiry', 'Telsiz belgesi']] as const)
+    if (me[col] && me[col] <= limit) mine.push([label, me[col]]);
+  for (const t of await sql`select t.name, mt.expiry_date from member_trainings mt join trainings t on t.id = mt.training_id where mt.member_id = ${u.id} and mt.expiry_date <= ${limit}`)
+    mine.push([t.name, t.expiry_date]);
+
+  const announcements = await sql`
+    select a.*, exists (select 1 from announcement_reads r where r.announcement_id = a.id and r.member_id = ${u.id}) as read
+    from announcements a where (a.expires_at is null or a.expires_at >= current_date)
+    order by a.pinned desc, a.id desc limit 3`;
+  const events = await sql`
+    select e.*, (select status from event_rsvps r where r.event_id = e.id and r.member_id = ${u.id}) as my_rsvp
+    from events e where coalesce(e.end_at, e.start_at) >= now()::timestamp order by e.start_at limit 4`;
+
+  let exp: any[] = [], missing: any[] = [];
+  if (has(u, 'members.view')) {
+    exp = await sql`
+      select id, first_name, last_name, 'AFAD akreditasyonu' as what, afad_expiry as d from members where not system_account and status = 'aktif' and afad_expiry <= ${limit}
+      union all select id, first_name, last_name, 'İlk yardım belgesi', first_aid_expiry from members where not system_account and status = 'aktif' and first_aid_expiry <= ${limit}
+      union all select id, first_name, last_name, 'Telsiz belgesi', radio_expiry from members where not system_account and status = 'aktif' and radio_expiry <= ${limit}
+      union all select m.id, m.first_name, m.last_name, t.name, mt.expiry_date from member_trainings mt join members m on m.id = mt.member_id join trainings t on t.id = mt.training_id
+        where m.status = 'aktif' and mt.expiry_date <= ${limit}
+      order by d limit 30`;
+    missing = await sql`
+      select m.id, m.first_name, m.last_name, a.title from members m cross join agreements a
+      where not m.system_account and m.status = 'aktif' and a.is_active and a.is_required
+        and not exists (select 1 from member_agreements ma where ma.member_id = m.id and ma.agreement_id = a.id)
+      order by m.first_name, m.last_name limit 30`;
+  }
+  const isSys = me.system_account;
+
+  return (
+    <>
+      <PageHead title={isSys ? 'Yönetim paneli' : `Merhaba, ${u.first_name}`} sub={`GÖNDAK üye durumu · ${fmtDate(today())}`} />
+
+      <section className="stats">
+        <div className="stat"><span className="stat-num">{s.total}</span><span className="stat-label">Toplam üye</span></div>
+        <div className="stat stat-green"><span className="stat-num">{s.active}</span><span className="stat-label">Aktif</span></div>
+        <div className="stat stat-gray"><span className="stat-num">{s.passive}</span><span className="stat-label">Pasif</span></div>
+        <div className="stat stat-yellow"><span className="stat-num">{s.operational}</span><span className="stat-label">Operasyonel</span></div>
+        <div className="stat stat-green"><span className="stat-num">{s.ready}</span><span className="stat-label">Şu an müsait (operasyonel)</span></div>
+        <div className="stat"><span className="stat-num">{s.afad}</span><span className="stat-label">AFAD akrediteli</span></div>
+      </section>
+
+      {!isSys && (
+        <Card title="Durumum">
+          <p className="muted small">Acil çağrılarda müsait üyeler öne çıkar. Şu anki durumunuz: <b>{AVAILABILITY[me.availability] ?? me.availability}</b>{me.availability_until ? ` (${fmtDate(me.availability_until)} tarihine kadar)` : ''}</p>
+          <AvailabilityPicker current={me.availability} />
+        </Card>
+      )}
+
+      <div className="grid-2">
+        <Card title="Duyurular" actions={<Link className="btn btn-sm btn-ghost" href="/duyurular">Tümü</Link>}>
+          {!announcements.length && <p className="muted">Güncel duyuru yok.</p>}
+          <ul className="list">
+            {announcements.map((a) => (
+              <li key={a.id}><span>{a.pinned && '📌 '}<Link href="/duyurular">{a.title}</Link><br /><span className="muted small">{fmtDateTime(a.created_at)}</span></span>
+                {!a.read && <span className="badge badge-yellow">Yeni</span>}</li>
+            ))}
+          </ul>
+        </Card>
+        <Card title="Yaklaşan etkinlikler" actions={<Link className="btn btn-sm btn-ghost" href="/takvim">Takvim</Link>}>
+          {!events.length && <p className="muted">Planlanmış etkinlik yok.</p>}
+          <ul className="ev-list">
+            {events.map((e) => {
+              const d = e.start_at as string;
+              return (
+                <li key={e.id}><Link href={`/takvim/${e.id}`} className={`cat-${e.category}`}>
+                  <span className="ev-date"><b>{Number(d.slice(8, 10))}</b>{TR_MONTHS[Number(d.slice(5, 7))].slice(0, 3)}</span>
+                  <span><strong>{e.title}</strong><br /><span className="muted small">{e.all_day ? 'Tüm gün' : d.slice(11, 16)}{e.location ? ' · ' + e.location : ''}</span></span>
+                  {e.my_rsvp === 'katilacak' && <span className="badge badge-green">Katılıyorum</span>}
+                </Link></li>
+              );
+            })}
+          </ul>
+        </Card>
+      </div>
+
+      {mine.length > 0 && (
+        <Card title="Sizin için hatırlatmalar">
+          <ul className="list">{mine.map(([l, d], i) => <li key={i}><span>{l} · {fmtDate(d)}</span><ExpiryBadge d={d} /></li>)}</ul>
+        </Card>
+      )}
+
+      {has(u, 'members.view') && (
+        <div className="grid-2">
+          <Card title="Süresi dolan / yaklaşan belgeler">
+            {!exp.length ? <p className="muted">Önümüzdeki {WARN_DAYS} gün içinde süresi dolan belge yok.</p> : (
+              <ul className="list">{exp.map((x, i) => (
+                <li key={i}><MemberLink m={x} /><span className="muted small">{x.what} · {fmtDate(x.d)}</span><ExpiryBadge d={x.d} /></li>
+              ))}</ul>
+            )}
+          </Card>
+          <Card title="İmzalanmamış zorunlu sözleşmeler">
+            {!missing.length ? <p className="muted">Tüm aktif üyelerin zorunlu belgeleri tamam.</p> : (
+              <ul className="list">{missing.map((x, i) => <li key={i}><MemberLink m={x} /><span className="badge badge-red">{x.title}</span></li>)}</ul>
+            )}
+          </Card>
+        </div>
+      )}
+      <p className="muted small" style={{ marginTop: '1rem' }}>Toplam {tcount} eğitim kaydı.</p>
+    </>
+  );
+}

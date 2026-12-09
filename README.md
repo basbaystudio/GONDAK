@@ -1,112 +1,133 @@
 # GÖNDAK Üye Paneli
 
-**Gönen Doğal Afetler Arama Kurtarma ve İlkyardım Derneği** için üye yönetim paneli.
-Yayın adresi: `https://dijispark.com/gondak` · Dijispark gönüllü projesidir.
+**Gönen Doğal Afetler Arama Kurtarma ve İlkyardım Derneği** (1999) için üye yönetim paneli.
+Telefona uygulama gibi kurulabilir (PWA) ve anlık bildirim gönderebilir.
 
-- PHP 8.1+ ve MySQL/MariaDB (paylaşımlı hostingde çalışır, composer / build adımı yok)
-- PWA: telefona "Ana ekrana ekle" ile uygulama gibi kurulur, anlık bildirim alır
-- TC Kimlik No ve sağlık bilgileri (ilaç, alerji, sağlık notu) veritabanında **şifreli** saklanır (libsodium)
+> Dijispark gönüllü projesidir. Ticari değildir; tamamen **ücretsiz** planlarla çalışır
+> (Vercel Hobby + Supabase Free).
+
+![Ana sayfa](docs/ekranlar/ana-sayfa.png)
 
 ## Özellikler
 
 | Modül | Açıklama |
 |---|---|
-| Ana sayfa | Herkes toplam / aktif / pasif / operasyonel üye, AFAD, ilk yardım, telsiz sayılarını görür. Yetkililer süresi dolan belgeleri ve imzalanmamış zorunlu sözleşmeleri görür. |
-| Üyeler | Fotoğraf, TC, iletişim, kan grubu, ilaç/alerji, acil durumda aranacak kişi, katılım tarihi, aktif/pasif, operasyonel, AFAD akreditasyonu, ilk yardım ve telsiz lisansı (bitiş tarihleriyle) |
-| Eğitimler | Eğitim kataloğu + her üyenin aldığı eğitimler (tarih, geçerlilik, kurum, sertifika dosyası) |
-| Belgeler | Üye başına belge yükleme (PDF/JPG/PNG/DOC), indirme yetki kontrollü |
-| Sözleşmeler & feragatnameler | Zorunlu belgeler tanımlanır, üye bazında imza tarihi + imzalı kopya |
-| Toplantı yoklaması | Tik usulü yoklama, mazeretli seçeneği, üye bazında geldi/gelmedi sayısı ve katılım oranı. **Yalnızca Sosyal Medya (ve admin)** görür. |
-| Etkinlik takvimi | Aylık takvim, yaklaşan etkinlikler, "telefon takvimine ekle" (.ics). Herkes görür; Sosyal Medya ve Eğitim Birimi ekler. |
-| Anlık bildirim | Sosyal Medya; tüm aktif üyelere, operasyonel üyelere ya da bir role telefon bildirimi gönderir. PWA olarak kuran kullanıcılardan bildirim izni istenir. |
-| Roller & yetkiler | Roller panelden düzenlenir, yeni rol eklenir |
-| İşlem kayıtları | Kim hangi üyenin hassas bilgisine / belgesine baktı, ne değiştirdi (KVKK) |
-| CSV dışa aktarma | Excel uyumlu |
-| Aç / kapa | Sistem sayfasından veya Dijispark admin panelinden uygulama kapatılabilir |
+| **Üyeler** | Kimlik, iletişim, kan grubu, ilaç/alerji, katılım tarihi, aktif/pasif, operasyonel, AFAD akreditasyonu, ilk yardım ve telsiz lisansı, fotoğraf, belgeler, sözleşme ve feragatname imzaları |
+| **Üye Rehberi** | Tüm üyeler birbirinin telefonunu ve e-postasını görür (arama, WhatsApp bağlantısı) |
+| **Acil Çağrı** | Tek tuşla operasyonel üyelere acil bildirim. Üyeler “Geliyorum / X dk sonra / Gelemiyorum” der, canlı pano 15 saniyede bir yenilenir. Kapatınca görev kaydına dönüşür |
+| **Müsaitlik** | Her üye durumunu bildirir (müsait, meşgul, şehir dışı, hasta, izinli) |
+| **Görev Kayıtları** | Operasyon, arama, tatbikat ve nöbetler; kim katıldı, kaç saat (yıllık gönüllü saati) |
+| **Eğitimler** | Eğitim kataloğu, geçerlilik süresi, temel eğitimler, **rozet görselleri**, yeterlilik matrisi (üye × eğitim) |
+| **Etkinlik Takvimi** | Aylık takvim, katılım bildirimi (RSVP), kontenjan, telefona ekleme (.ics). Eğitime bağlı etkinlikte katılanlara eğitim kaydı otomatik işlenir |
+| **Toplantı Yoklaması** | Haftalık toplantılarda tik usulü yoklama, kişi başı katılım istatistiği (yalnızca Sosyal Medya ekibi) |
+| **Duyurular** | Sabitlenebilir duyurular, “Okudum” onayı ve kim okudu / okumadı listesi |
+| **Malzeme & Envanter** | Zimmet, iade, bakım ve son kullanma takibi, hareket geçmişi |
+| **Araçlar** | Muayene, trafik sigortası, kasko, bakım tarihi/km, kullanım ve gider kaydı |
+| **Aidat** | Yıllık aidat tutarı, ödeme kaydı, ödeyen / ödemeyen listesi |
+| **Anlık Bildirim** | Uygulamayı ana ekrana ekleyenlere bildirim (tüm / operasyonel / rol bazlı) |
+| **Otomatik hatırlatmalar** | Belge, eğitim, lisans, malzeme ve araç süreleri dolmadan 30 gün, 7 gün kala ve son gün bildirim; yarınki etkinlik hatırlatması |
+| **Excel'den aktarım** | Şablonu indir, doldur, önizle, aktar (TC doğrulama, tekrar kontrolü) |
+| **Yedekleme** | Her ayın 1'inde otomatik yedek (son 12 saklanır), istenince elle yedek |
+| **Sistem** | Uygulamayı tek tuşla kapat/aç, işlem kayıtları (audit log) |
 
-## Varsayılan roller
+## Roller
 
-| Rol | Yetkiler |
+| Rol | Yetki |
 |---|---|
-| **Sistem Yöneticisi** (`admin`) | Her şey. Korumalı: silinemez, kısıtlanamaz, yalnızca başka bir yönetici atayabilir. Üye sayılarına dahil edilmez. |
-| **Sosyal Medya** | Panel yönetimi: tüm yetkiler (roller, yoklama, bildirim, takvim, üyeler…) |
-| **Dernek Başkanı** | Tüm üye bilgilerini, hassas bilgileri, belgeleri ve işlem kayıtlarını görüntüler; CSV |
-| **Eğitim Birimi** | Üye bilgilerini, eğitimleri, belgeleri, sözleşmeleri günceller; **üyelere giriş bilgisi tanımlar**; takvime etkinlik ekler |
-| **Lojistik** | Üye listesi + sağlık / acil durum bilgileri (operasyon hazırlığı) |
-| *(rol yok)* | Normal üye: ana sayfa istatistikleri, takvim, kendi profili, belgeleri ve şifre değişikliği |
+| **Sistem Yöneticisi** (`admin`) | Her şey + Sistem sayfası. Kısıtlanamaz |
+| **Sosyal Medya** | Tüm panel yönetimi (yoklama, bildirim, duyuru, roller…) |
+| **Dernek Başkanı** | Tüm bilgileri görür; acil çağrı, duyuru, görev, aidat, etkinlik |
+| **Eğitim Birimi** | Üye bilgileri, eğitimler, belgeler, Excel aktarımı; üyelere giriş bilgisi tanımlar |
+| **Lojistik** | Malzeme, araç, acil çağrı, görev kayıtları |
+| *(rolsüz üye)* | Kendi profili, rehber, takvim, duyurular, acil çağrı yanıtı |
 
-Tümü **Roller & Yetkiler** sayfasından değiştirilebilir.
+Roller ve yetkiler **Roller** sayfasından değiştirilebilir, yeni rol eklenebilir.
 
-## Kurulum (dijispark.com/gondak)
+## Güvenlik
 
-1. Hosting panelinden (cPanel vb.) bir MySQL veritabanı ve kullanıcısı oluşturun.
-2. Bu deponun içeriğini sunucuda `public_html/gondak/` klasörüne yükleyin
-   (`.git` klasörünü yüklemenize gerek yok). `storage/` klasörü yazılabilir olmalı.
-3. Tarayıcıda `https://dijispark.com/gondak/install.php` adresini açın:
-   veritabanı bilgilerini ve **admin** şifresini girin, **Kur**'a basın.
-   Kurulum `config.php`'yi oluşturur, tabloları kurar, rolleri ve admin hesabını açar, sonra kendini kilitler.
-4. **`config.php` dosyasını güvenli bir yere yedekleyin.** İçindeki `app_key` kaybolursa
-   şifreli TC ve sağlık bilgileri geri getirilemez.
-5. `admin` ile giriş yapın → üyeleri ekleyin → Eğitim Birimi sorumlusuna hesap açıp rolünü verin.
+- TC kimlik no, ilaç, alerji ve sağlık notları veritabanında **AES-256-GCM ile şifreli** tutulur (`APP_KEY`).
+- Şifreler bcrypt ile saklanır; giriş denemeleri sınırlıdır (kullanıcı başı 5, IP başı 30 / 15 dk).
+- Dosyalar özel (private) depoda durur ve yalnızca yetkili kullanıcıya panel üzerinden verilir. Dosya türü içerikten doğrulanır.
+- Supabase tablolarında RLS açık ve politika yok: Supabase'in herkese açık API'si üzerinden veriye erişilemez.
+- Tüm önemli işlemler İşlem Kayıtları'na yazılır.
 
-### Güvenlik notları
-- Belgeler ve fotoğraflar `storage/` altındadır; Apache `.htaccess` ile doğrudan erişimi engeller.
-  Sunucu Nginx ise ya da daha güvenli olsun isterseniz `config.php` → `storage_path`'i web kökü
-  dışına alın (örn. `/home/KULLANICI/gondak_storage`) ve mevcut `storage/` içeriğini oraya taşıyın.
-- HTTPS zorunlu (`.htaccess` yönlendirir). Anlık bildirimler ve PWA yalnızca HTTPS'te çalışır.
-- 15 dakikada 5 hatalı girişte hesap geçici olarak kilitlenir. İlk girişte şifre değişimi zorunludur.
-- Tüm formlarda CSRF koruması, sıkı Content-Security-Policy, yetki kontrollü dosya indirme.
-- Sayfalar ve kişisel veriler telefonda önbelleğe alınmaz (service worker yalnızca CSS/JS/ikon saklar).
+## Kurulum (ücretsiz)
 
-### Panel başka bir klasörde yayınlanacaksa
-`config.php` → `base_url` ve `manifest.webmanifest` içindeki `/gondak/` yollarını değiştirin.
+### 1. Supabase
 
-## Dijispark admin panelinden aç / kapa
+1. [supabase.com](https://supabase.com) → **New project** (bölge: Frankfurt / `eu-central-1`). Veritabanı şifresini not edin.
+2. **Project Settings → Database → Connection string → Transaction pooler** (port `6543`) adresini kopyalayın → `DATABASE_URL`.
+3. **Project Settings → API**: `Project URL` → `SUPABASE_URL`, `service_role` anahtarı → `SUPABASE_SERVICE_ROLE_KEY`.
+   (Bu anahtar gizlidir, yalnızca Vercel ortam değişkenine girilir.)
 
-Uygulama kapalıyken admin dışındaki herkes "Panel geçici olarak kapalı" ekranını görür.
+Depolama kovası (`gondak`) kurulumda otomatik oluşturulur.
 
-- **GÖNDAK içinden:** admin → *Sistem* → "Uygulamayı kapat / aç".
-- **Dijispark admin panelinden:** `dijispark-panel/gondak-toggle.php` dosyasını kendi yönetim
-  panelinize kopyalayın, içindeki `GONDAK_CONTROL_TOKEN`'a `config.php`'deki `control_token`
-  değerini yazın ve admin sayfanızda `require` edin. Hazır, onaylı bir buton gösterir.
-  (Bu klasör GÖNDAK sunucusunda erişime kapalıdır; yalnızca örnek kod olarak durur.)
+### 2. Vercel
 
-Uç nokta (sunucudan sunucuya, anahtarı tarayıcıya koymayın):
+1. Vercel'de **Add New → Project** → bu GitHub deposunu seçin (Framework: Next.js).
+2. **Environment Variables** bölümüne şunları girin:
 
-```
-POST https://dijispark.com/gondak/control.php
-Authorization: Bearer <control_token>
-Content-Type: application/json
+| Değişken | Değer |
+|---|---|
+| `DATABASE_URL` | Supabase pooler adresi (`...pooler.supabase.com:6543/postgres`) |
+| `SUPABASE_URL` | `https://xxxx.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service_role anahtarı |
+| `APP_KEY` | `openssl rand -base64 32` çıktısı. **Kaybetmeyin**: şifreli veriler bu anahtar olmadan okunamaz |
+| `CRON_SECRET` | Rastgele uzun bir metin (`openssl rand -hex 24`) |
+| `CONTROL_TOKEN` | *(isteğe bağlı)* Uygulamayı dışarıdan kapat/aç için en az 32 karakter |
+| `VAPID_SUBJECT` | *(isteğe bağlı)* `mailto:` ile bir iletişim adresi |
 
-{"action": "status" | "enable" | "disable", "message": "Kapalı ekranında gösterilecek mesaj (isteğe bağlı)"}
-```
+3. **Deploy**.
+4. `https://<adres>/kurulum` sayfasını açın, yönetici (`admin`) şifresini belirleyin. Tablolar, roller,
+   örnek eğitimler ve sözleşmeler oluşturulur. Kurulum tamamlanınca bu sayfa kapanır.
 
-## Anlık bildirimler
-- VAPID anahtarları ilk kurulumda `storage/keys/vapid.json` içinde otomatik üretilir (harici servis / hesap gerekmez).
-- Android (Chrome) ve masaüstünde çalışır. **iPhone'da** iOS 16.4+ gerekir ve uygulamanın Safari'den
-  "Ana Ekrana Ekle" ile kurulmuş olması şarttır; izin, ana ekrandan açılan uygulamada sarı şeritteki
-  "Bildirimleri aç" düğmesiyle istenir.
-- *Bildirim Gönder* sayfası bildirimleri açmamış aktif üyeleri listeler.
+### 3. Alan adı
 
-## Yerel geliştirme
+En kolayı alt alan adı: Vercel projesinde **Settings → Domains → `gondak.dijispark.com`** ekleyin ve
+DNS'e Vercel'in gösterdiği CNAME kaydını girin.
+
+`dijispark.com/gondak` gibi bir alt **yol** kullanılmak istenirse ana sitenin projesinde yönlendirme
+(rewrite) gerekir ve bu proje `NEXT_PUBLIC_BASE_PATH=/gondak` ile kurulmalıdır. Ana siteye
+dokunmamak için alt alan adı önerilir.
+
+### Günlük görev ve yedekler
+
+`vercel.json` içindeki cron her gün **09:00 (TR)** `/api/cron/daily` adresini çağırır
+(Hobby planında günde 1 cron ücretsizdir). Bu görev:
+
+- süresi yaklaşan belge/eğitim/lisans/malzeme/araç için hatırlatma gönderir,
+- eski oturumları temizler, süresi geçen müsaitlik durumlarını sıfırlar,
+- **her ayın 1'inde** veritabanı yedeğini Supabase Storage'a (`backups/`) alır, son 12 yedeği tutar,
+- Supabase ücretsiz projesinin hareketsizlikten uykuya geçmesini engeller.
+
+Yedekler **Sistem** sayfasından indirilebilir (`.json.gz`). Şifreli alanlar yedekte de şifrelidir.
+
+## Geliştirme
+
 ```bash
-mkdir -p /tmp/www && ln -s "$PWD" /tmp/www/gondak
-php -S 127.0.0.1:8080 -t /tmp/www
-# http://127.0.0.1:8080/gondak/install.php → Veritabanı türü: SQLite
+npm install
+cp .env.example .env.local   # DATABASE_URL yerel Postgres, STORAGE_DRIVER=local
+npm run dev                  # http://localhost:3000/kurulum
+npm run typecheck
 ```
 
-## Klasör yapısı
+`STORAGE_DRIVER=local` iken dosyalar `.local-storage/` klasörüne yazılır.
+
+## Dizin yapısı
+
 ```
-index.php            Ön denetleyici (?r=sayfa)
-install.php          Kurulum sihirbazı
-control.php          Dijispark paneli aç/kapa uç noktası
-sw.js, manifest.webmanifest, offline.html   PWA
-app/                 Uygulama kodu (web erişimine kapalı)
-  pages/             Sayfalar
-assets/              CSS, JS, ikonlar
-storage/             Veritabanı (SQLite), belgeler, fotoğraflar, anahtarlar (web erişimine kapalı)
-dijispark-panel/     Dijispark admin paneline eklenecek buton kodu
+src/app/(panel)/   Panel sayfaları (üyeler, acil, takvim, envanter, araçlar, aidat…)
+src/app/api/       Dosya, fotoğraf, rozet, bildirim, dışa aktarma, cron, yedek, kontrol uçları
+src/app/kurulum/   İlk kurulum
+src/lib/           Veritabanı, yetki, şifreleme, depolama, bildirim, yedek, hatırlatma
+src/components/    Ortak arayüz bileşenleri
+public/            Simgeler, service worker, çevrimdışı sayfa
 ```
 
 ## Ekran görüntüleri
-`docs/ekranlar/` klasöründe.
+
+| | |
+|---|---|
+| ![Acil çağrı](docs/ekranlar/acil-cagri.png) | ![Üye rehberi](docs/ekranlar/uye-rehberi.png) |
+| ![Takvim](docs/ekranlar/takvim.png) | ![Yeterlilik matrisi](docs/ekranlar/yeterlilik-matrisi.png) |
+| ![Üye kartı](docs/ekranlar/uye-karti.png) | ![Excel aktarım](docs/ekranlar/excel-aktar.png) |

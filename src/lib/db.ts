@@ -1,0 +1,34 @@
+import 'server-only';
+import postgres from 'postgres';
+
+const asText = { serialize: (x: unknown) => x as string, parse: (x: string) => x };
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __gondakSql: postgres.Sql | undefined;
+}
+
+function create() {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error('DATABASE_URL tanımlı değil');
+  const local = /localhost|127\.0\.0\.1/.test(url);
+  return postgres(url, {
+    max: local ? 10 : 3,
+    idle_timeout: 20,
+    prepare: false, // Supabase transaction pooler (6543) ile uyumlu
+    ssl: local ? false : 'require',
+    // Tarih/saat alanlarını metin olarak al (saat dilimi kaymalarını önler)
+    types: {
+      date: { to: 1082, from: [1082], ...asText },
+      timestamp: { to: 1114, from: [1114], ...asText },
+      timestamptz: { to: 1184, from: [1184], ...asText },
+      numeric: { to: 1700, from: [1700], serialize: (x: unknown) => String(x), parse: (x: string) => Number(x) },
+      bigint: { to: 20, from: [20], serialize: (x: unknown) => String(x), parse: (x: string) => Number(x) },
+    },
+    connection: { TimeZone: 'Europe/Istanbul' },
+  });
+}
+
+export const sql: postgres.Sql = globalThis.__gondakSql ?? (globalThis.__gondakSql = create());
+
+export type Row = Record<string, any>;

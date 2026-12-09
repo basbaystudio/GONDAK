@@ -1,5 +1,11 @@
-config.php
-storage/*
-!storage/.htaccess
-!storage/index.html
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env*.local
+.local-storage/
+.vercel
+*.tsbuildinfo
+next-env.d.ts
 .DS_Store

@@ -1,0 +1,289 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { requireUser, canViewMember, canViewSensitive, canViewDocs, has } from '@/lib/auth';
+import { sql } from '@/lib/db';
+import { dec } from '@/lib/crypto';
+import { audit } from '@/lib/audit';
+import { vapidKeys } from '@/lib/push';
+import { BASE, DOC_CATEGORIES, fmtDate, fmtDateTime, humanSize, today, OP_KINDS, ITEM_STATUS, AVAILABILITY } from '@/lib/util';
+import { Avatar, Card, ExpiryBadge, Kv, Avail, Hidden, Badge } from '@/components/ui';
+import { Submit } from '@/components/client';
+import { PushToggle } from '@/components/push';
+import { AvailabilityPicker } from '../../profil/availability';
+import { trainingAction, documentAction, agreementAction, deleteMemberAction } from '../actions';
+
+function Lic({ has: h, no, expiry, extra }: { has: boolean; no?: string; expiry?: string; extra?: string }) {
+  return (
+    <>
+      {h ? <span className="badge badge-green">Var</span> : <span className="badge badge-gray">Yok</span>}
+      {extra && <span className="small"> {extra}</span>}
+      {no && <span className="muted small"> No: {no}</span>}
+      {expiry && <><span className="small"> Bitiş {fmtDate(expiry)} </span><ExpiryBadge d={expiry} /></>}
+    </>
+  );
+}
+
+export async function MemberView({ id, self = false }: { id: number; self?: boolean }) {
+  const u = await requireUser();
+  const [m] = await sql`select * from members where id = ${id}`;
+  if (!m) notFound();
+  if (!canViewMember(u, id)) notFound();
+  const isSelf = u.id === id;
+  const sens = canViewSensitive(u, id);
+  const docsOk = canViewDocs(u, id);
+  if (sens && !isSelf) await audit('member.view_sensitive', 'member', id);
+
+  const [trainings, docs, agreements, roles, ops, items, dues] = await Promise.all([
+    sql`select mt.*, t.name, t.category, t.badge_key from member_trainings mt join trainings t on t.id = mt.training_id where mt.member_id = ${id} order by mt.completed_date desc nulls last`,
+    docsOk ? sql`select * from documents where member_id = ${id} order by created_at desc` : Promise.resolve([] as any[]),
+    sql`select a.*, ma.id as ma_id, ma.signed_date, ma.document_id from agreements a
+        left join member_agreements ma on ma.agreement_id = a.id and ma.member_id = ${id}
+        where a.is_active or ma.id is not null order by a.kind, a.title`,
+    sql`select r.name from roles r join member_roles mr on mr.role_id = r.id where mr.member_id = ${id}`,
+    sql`select o.id, o.title, o.kind, o.start_at, om.hours, om.task from operation_members om join operations o on o.id = om.operation_id where om.member_id = ${id} order by o.start_at desc`,
+    sql`select * from inventory_items where assigned_to = ${id} order by name`,
+    sql`select y.year, y.amount, coalesce(sum(p.amount), 0)::numeric as paid from dues_years y
+        left join dues_payments p on p.year = y.year and p.member_id = ${id} group by y.year, y.amount order by y.year desc limit 3`,
+  ]);
+  const opHours = ops.reduce((a, o) => a + Number(o.hours || 0), 0);
+  const catalog = has(u, 'trainings.manage') ? await sql`select id, name, validity_months from trainings where is_active order by name` : [];
+  const unsigned = agreements.filter((a) => !a.ma_id && a.is_active);
+  let att: any = null;
+  if (has(u, 'attendance.manage')) {
+    [att] = await sql`select count(*) filter (where present)::int as p, count(*)::int as t, count(*) filter (where not present and excused)::int as ex from attendance where member_id = ${id}`;
+  }
+  const vapid = isSelf ? (await vapidKeys()).publicKey : '';
+  const canTr = has(u, 'trainings.manage'), canDoc = has(u, 'documents.manage');
+
+  return (
+    <>
+      <div className="profile-head card">
+        <Avatar m={m as any} cls="avatar-xl" />
+        <div className="ph-body">
+          <h1>{m.first_name} {m.last_name}</h1>
+          <p className="muted">{m.member_no ? `Üye No: ${m.member_no} · ` : ''}{m.team ?? ''}</p>
+          <div className="tags">
+            <span className={`badge ${m.status === 'aktif' ? 'badge-green' : 'badge-gray'}`}>{m.status === 'aktif' ? 'Aktif' : 'Pasif'}</span>
+            <span className={`badge ${m.is_operational ? 'badge-yellow' : 'badge-gray'}`}>{m.is_operational ? 'Operasyonel' : 'Operasyonel değil'}</span>
+            {m.afad_accredited && <span className="badge badge-dark">AFAD Akrediteli</span>}
+            {sens && m.blood_type && <span className="badge badge-red">Kan: {m.blood_type}</span>}
+            <Avail v={m.availability} />
+            {roles.map((r) => <span key={r.name} className="chip">{r.name}</span>)}
+          </div>
+          <div className="badge-row">
+            {[...new Map(trainings.filter((t) => t.badge_key && (!t.expiry_date || t.expiry_date >= today())).map((t) => [t.training_id, t])).values()].map((t) => <Badge key={t.training_id} t={t} size={44} />)}
+          </div>
+        </div>
+        <div className="ph-actions">
+          {has(u, 'members.edit') && <Link className="btn btn-primary" href={`/uyeler/${id}/duzenle`}>Düzenle</Link>}
+          {(has(u, 'accounts.manage') || has(u, 'roles.manage')) && <Link className="btn" href={`/uyeler/${id}/hesap`}>Giriş & Roller</Link>}
+          {isSelf && <Link className="btn" href="/sifre">Şifre değiştir</Link>}
+        </div>
+      </div>
+
+      {isSelf && (
+        <Card title="Durumum ve bildirimler">
+          <p className="muted small">Durumunuz acil çağrılarda ekibe gösterilir.{m.availability_at ? ` Son güncelleme: ${fmtDateTime(m.availability_at)}` : ''}</p>
+          <AvailabilityPicker current={m.availability} />
+          <hr />
+          <PushToggle vapid={vapid} />
+        </Card>
+      )}
+
+      <div className="grid-2">
+        <Card title="Kişisel bilgiler">
+          <dl className="kvs">
+            {sens && <Kv label="T.C. Kimlik No">{dec(m.tc_enc)}</Kv>}
+            {sens && <Kv label="Doğum tarihi">{m.birth_date && fmtDate(m.birth_date)}</Kv>}
+            <Kv label="Cinsiyet">{m.gender}</Kv>
+            <Kv label="Telefon">{m.phone && <a href={`tel:${m.phone.replace(/[^\d+]/g, '')}`}>{m.phone}</a>}</Kv>
+            <Kv label="E-posta">{m.email}</Kv>
+            {sens && <Kv label="Adres">{m.address}</Kv>}
+            <Kv label="Meslek">{m.profession}</Kv>
+            <Kv label="Ehliyet">{m.driving_license}</Kv>
+          </dl>
+        </Card>
+        <Card title="Üyelik">
+          <dl className="kvs">
+            <Kv label="Derneğe katılım">{m.join_date && fmtDate(m.join_date)}</Kv>
+            {m.join_date && <Kv label="Üyelik süresi">{Math.floor((Date.parse(today()) - Date.parse(m.join_date)) / (365.25 * 864e5))} yıl</Kv>}
+            <Kv label="Durum">{m.status === 'aktif' ? 'Aktif' : 'Pasif'}</Kv>
+            <Kv label="Operasyonel">{m.is_operational ? 'Evet' : 'Hayır'}</Kv>
+            <Kv label="Ekip / Birim">{m.team}</Kv>
+            <Kv label="Müsaitlik">{AVAILABILITY[m.availability]}</Kv>
+            <Kv label="Görev sayısı / saati">{ops.length ? `${ops.length} görev · ${opHours} saat` : null}</Kv>
+            {has(u, 'members.edit') && m.notes && <Kv label="Notlar">{m.notes}</Kv>}
+          </dl>
+        </Card>
+        {sens && (
+          <Card title="Sağlık & acil durum" className="card-alert">
+            <dl className="kvs">
+              <Kv label="Kan grubu">{m.blood_type}</Kv>
+              <Kv label="Kullandığı ilaçlar">{dec(m.medications_enc)}</Kv>
+              <Kv label="Alerjiler">{dec(m.allergies_enc)}</Kv>
+              <Kv label="Sağlık notu / kronik">{dec(m.health_notes_enc)}</Kv>
+              <Kv label="Acil durumda aranacak">{[m.emergency_name, m.emergency_relation && `(${m.emergency_relation})`].filter(Boolean).join(' ')}</Kv>
+              <Kv label="Acil durum telefonu">{m.emergency_phone}</Kv>
+            </dl>
+          </Card>
+        )}
+        <Card title="Lisans & akreditasyon">
+          <dl className="kvs">
+            <Kv label="AFAD akreditasyonu"><Lic has={m.afad_accredited} no={m.afad_no} expiry={m.afad_expiry} /></Kv>
+            <Kv label="İlk yardım lisansı"><Lic has={m.first_aid} no={m.first_aid_no} expiry={m.first_aid_expiry} /></Kv>
+            <Kv label="Telsiz lisansı"><Lic has={m.radio} no={m.radio_no} expiry={m.radio_expiry} extra={[m.radio_class, m.radio_callsign && `Çağrı: ${m.radio_callsign}`].filter(Boolean).join(' · ')} /></Kv>
+          </dl>
+        </Card>
+      </div>
+
+      <Card title="Aldığı eğitimler" count={trainings.length}>
+        {trainings.length ? (
+          <div className="table-wrap"><table className="table">
+            <thead><tr><th>Eğitim</th><th>Tarih</th><th>Geçerlilik</th><th>Veren kurum</th><th>Saat</th><th>Sertifika</th>{canTr && <th />}</tr></thead>
+            <tbody>{trainings.map((t) => (
+              <tr key={t.id}>
+                <td><Badge t={t} /> <strong>{t.name}</strong>{t.category && <><br /><span className="muted small">{t.category}</span></>}</td>
+                <td>{fmtDate(t.completed_date)}</td>
+                <td>{t.expiry_date ? <>{fmtDate(t.expiry_date)} <ExpiryBadge d={t.expiry_date} /></> : <span className="muted">Süresiz</span>}</td>
+                <td>{t.provider ?? '—'}</td><td>{t.hours ?? '—'}</td>
+                <td>{t.certificate_no} {t.document_id && docsOk && <a className="small" href={`${BASE}/api/dosya/${t.document_id}`} target="_blank">Belge</a>}</td>
+                {canTr && <td><form action={trainingAction}><Hidden action="delete" id={t.id} member_id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Bu eğitim kaydı silinsin mi?">Sil</Submit></form></td>}
+              </tr>
+            ))}</tbody>
+          </table></div>
+        ) : <p className="muted">Henüz eğitim kaydı yok.</p>}
+        {canTr && (
+          <details className="add-box">
+            <summary className="btn btn-sm">+ Eğitim ekle</summary>
+            {!catalog.length ? <p className="muted">Önce <Link href="/egitimler">eğitim kataloğuna</Link> eğitim ekleyin.</p> : (
+              <form action={trainingAction} className="form form-grid">
+                <Hidden action="add" member_id={id} />
+                <label>Eğitim<select name="training_id" required>{catalog.map((c) => <option key={c.id} value={c.id}>{c.name}{c.validity_months ? ` (${c.validity_months} ay geçerli)` : ''}</option>)}</select></label>
+                <label>Tamamlanma tarihi<input type="date" name="completed_date" required max={today()} /></label>
+                <label>Geçerlilik bitişi<input type="date" name="expiry_date" /><small className="muted">Boşsa katalogdaki süre uygulanır.</small></label>
+                <label>Veren kurum<input name="provider" maxLength={150} placeholder="AFAD, Kızılay, GÖNDAK…" /></label>
+                <label>Süre (saat)<input type="number" name="hours" min={0} max={2000} /></label>
+                <label>Sertifika no<input name="certificate_no" maxLength={80} /></label>
+                <label className="span-2">Sertifika dosyası (isteğe bağlı)<input type="file" name="file" accept=".pdf,image/*,.doc,.docx" /></label>
+                <label className="span-2">Not<input name="notes" maxLength={500} /></label>
+                <Submit>Kaydet</Submit>
+              </form>
+            )}
+          </details>
+        )}
+      </Card>
+
+      <Card title="Sözleşmeler & feragatnameler">
+        {!agreements.length && <p className="muted">Tanımlı sözleşme yok.</p>}
+        <ul className="list">{agreements.map((a) => (
+          <li key={a.id}>
+            <span><strong>{a.title}</strong> <span className="muted small">{a.kind === 'feragatname' ? 'Feragatname' : 'Sözleşme'}{a.version ? ` · v${a.version}` : ''}</span></span>
+            {a.ma_id ? (
+              <span className="actions">
+                <span className="badge badge-green">İmzalandı · {fmtDate(a.signed_date)}</span>
+                {a.document_id && docsOk && <a className="small" href={`${BASE}/api/dosya/${a.document_id}`} target="_blank">İmzalı kopya</a>}
+                {canDoc && <form action={agreementAction} className="inline-form"><Hidden action="delete" id={a.ma_id} member_id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="İmza kaydı kaldırılsın mı?">Kaldır</Submit></form>}
+              </span>
+            ) : <span className={`badge ${a.is_required ? 'badge-red' : 'badge-gray'}`}>{a.is_required ? 'İmzalanmadı (zorunlu)' : 'İmzalanmadı'}</span>}
+          </li>
+        ))}</ul>
+        {canDoc && unsigned.length > 0 && (
+          <details className="add-box">
+            <summary className="btn btn-sm">+ İmza kaydı ekle</summary>
+            <form action={agreementAction} className="form form-grid">
+              <Hidden action="add" member_id={id} />
+              <label>Sözleşme / feragatname<select name="agreement_id" required>{unsigned.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
+              <label>İmza tarihi<input type="date" name="signed_date" required defaultValue={today()} max={today()} /></label>
+              <label className="span-2">İmzalı kopya (PDF / fotoğraf)<input type="file" name="file" accept=".pdf,image/*" /></label>
+              <label className="span-2">Not<input name="notes" maxLength={250} /></label>
+              <Submit>Kaydet</Submit>
+            </form>
+          </details>
+        )}
+      </Card>
+
+      {docsOk && (
+        <Card title="Belgeler" count={docs.length}>
+          {docs.length ? (
+            <div className="table-wrap"><table className="table">
+              <thead><tr><th>Belge</th><th>Tür</th><th>Geçerlilik</th><th>Yüklenme</th><th /></tr></thead>
+              <tbody>{docs.map((d: any) => (
+                <tr key={d.id}>
+                  <td><a href={`${BASE}/api/dosya/${d.id}`} target="_blank">{d.title}</a><br /><span className="muted small">{d.original_name} · {humanSize(d.size)}</span></td>
+                  <td>{DOC_CATEGORIES[d.category] ?? d.category}</td>
+                  <td>{d.expiry_date ? <>{fmtDate(d.expiry_date)} <ExpiryBadge d={d.expiry_date} /></> : '—'}</td>
+                  <td>{fmtDateTime(d.created_at)}</td>
+                  <td className="nowrap">
+                    <a className="btn btn-sm" href={`${BASE}/api/dosya/${d.id}?dl=1`}>İndir</a>{' '}
+                    {canDoc && <form action={documentAction} className="inline-form"><Hidden action="delete" id={d.id} member_id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Belge kalıcı olarak silinsin mi?">Sil</Submit></form>}
+                  </td>
+                </tr>
+              ))}</tbody>
+            </table></div>
+          ) : <p className="muted">Yüklenmiş belge yok.</p>}
+          {canDoc && (
+            <details className="add-box">
+              <summary className="btn btn-sm">+ Belge yükle</summary>
+              <form action={documentAction} className="form form-grid">
+                <Hidden action="add" member_id={id} />
+                <label>Belge türü<select name="category">{Object.entries(DOC_CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+                <label>Başlık<input name="title" maxLength={200} placeholder="örn. İlk Yardım Sertifikası 2026" /></label>
+                <label>Geçerlilik bitişi (varsa)<input type="date" name="expiry_date" /></label>
+                <label>Dosya<input type="file" name="file" required accept=".pdf,image/*,.doc,.docx" /></label>
+                <Submit>Yükle</Submit>
+              </form>
+            </details>
+          )}
+        </Card>
+      )}
+
+      <div className="grid-2">
+        <Card title="Görev kayıtları" count={ops.length}>
+          {!ops.length ? <p className="muted">Görev kaydı yok.</p> : (
+            <ul className="list">{ops.slice(0, 8).map((o) => (
+              <li key={o.id}><span>{has(u, 'members.view') || has(u, 'operations.manage') ? <Link href={`/gorevler/${o.id}`}>{o.title}</Link> : o.title}<br />
+                <span className="muted small">{OP_KINDS[o.kind] ?? o.kind} · {fmtDate(o.start_at)}{o.task ? ' · ' + o.task : ''}</span></span>
+                {o.hours && <span className="badge badge-dark">{Number(o.hours)} sa</span>}</li>
+            ))}</ul>
+          )}
+        </Card>
+        <Card title="Zimmetli malzemeler" count={items.length}>
+          {!items.length ? <p className="muted">Zimmetli malzeme yok.</p> : (
+            <ul className="list">{items.map((i) => (
+              <li key={i.id}><span><strong>{i.name}</strong>{i.serial_no && <span className="muted small"> · {i.serial_no}</span>}<br /><span className="muted small">{fmtDate(i.assigned_at)} tarihinden beri</span></span>
+                <span className="badge badge-gray">{ITEM_STATUS[i.status]}</span></li>
+            ))}</ul>
+          )}
+        </Card>
+      </div>
+
+      {(isSelf || has(u, 'dues.manage')) && dues.length > 0 && (
+        <Card title="Aidat durumu">
+          <ul className="list">{dues.map((d) => {
+            const rest = Number(d.amount) - Number(d.paid);
+            return <li key={d.year}><span>{d.year} · {Number(d.amount).toLocaleString('tr-TR')} ₺</span>
+              {rest <= 0 ? <span className="badge badge-green">Ödendi</span> : <span className="badge badge-red">Kalan {rest.toLocaleString('tr-TR')} ₺</span>}</li>;
+          })}</ul>
+        </Card>
+      )}
+
+      {att && (
+        <Card title="Toplantı katılımı" actions={<span className="muted small">yalnızca yoklama yetkisi olanlar görür</span>}>
+          {att.t ? (
+            <>
+              <div className="att-summary"><span><strong>{att.p}</strong> katıldı</span><span><strong>{att.t - att.p}</strong> katılmadı{att.ex ? ` (${att.ex} mazeretli)` : ''}</span><span><strong>%{Math.round((att.p * 100) / att.t)}</strong> katılım</span></div>
+              <progress className="bar" max={100} value={Math.round((att.p * 100) / att.t)} />
+            </>
+          ) : <p className="muted">Yoklama kaydı yok.</p>}
+        </Card>
+      )}
+
+      {has(u, 'members.delete') && !isSelf && !m.system_account && !self && (
+        <Card title="Kaydı sil" className="danger-zone">
+          <p className="muted">Üyenin tüm bilgileri, eğitimleri, belgeleri ve kayıtları kalıcı olarak silinir (KVKK silme talebi). Ayrılan üyeler için genellikle <b>Pasif</b> durumu yeterlidir.</p>
+          <form action={deleteMemberAction}><Hidden id={id} /><Submit className="btn btn-danger" confirm={`${m.first_name} ${m.last_name} kalıcı olarak silinecek. Emin misiniz?`}>Üyeyi kalıcı sil</Submit></form>
+        </Card>
+      )}
+    </>
+  );
+}
