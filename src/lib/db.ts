@@ -29,6 +29,17 @@ function create() {
   });
 }
 
-export const sql: postgres.Sql = globalThis.__gondakSql ?? (globalThis.__gondakSql = create());
+function real(): postgres.Sql {
+  return globalThis.__gondakSql ?? (globalThis.__gondakSql = create());
+}
+
+/** Bağlantı ilk sorguda açılır; derleme sırasında DATABASE_URL gerekmez. */
+export const sql = new Proxy(function () {} as unknown as postgres.Sql, {
+  apply: (_t, _this, args) => (real() as any)(...args),
+  get: (_t, prop) => {
+    const v = (real() as any)[prop];
+    return typeof v === 'function' ? v.bind(real()) : v;
+  },
+}) as postgres.Sql;
 
 export type Row = Record<string, any>;
