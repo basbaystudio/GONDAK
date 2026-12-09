@@ -125,6 +125,7 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
           {has(u, 'members.edit') && <Link className="btn btn-primary" href={`/uyeler/${id}/duzenle`}>✏️ Bilgileri düzenle</Link>}
           {canInvite && m.password_hash && m.status === 'aktif' && <form action={inviteAction}><Hidden id={id} /><Submit className="btn" confirm="Üyeye yeni bir giriş linki hazırlansın mı? (Şifresini unuttuysa bununla yenisini oluşturur.)">📲 Yeni giriş linki gönder</Submit></form>}
           {(has(u, 'accounts.manage') || has(u, 'roles.manage')) && <Link className="btn" href={`/uyeler/${id}/hesap`}>🔑 Giriş ve yetkiler</Link>}
+          {isSelf && <Link className="btn btn-primary" href="/profil/duzenle">✏️ Bilgilerimi güncelle</Link>}
           {isSelf && <Link className="btn" href="/sifre">🔒 Şifremi değiştir</Link>}
         </div>
         {(() => {
@@ -138,6 +139,17 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
         })()}
       </div>
 
+      {isSelf && unsigned.length > 0 && (
+        <Card title={`📝 İmzalamanız gereken belgeler (${unsigned.length})`} className="card-alert" id="belgeler">
+          <p className="small">Aşağıdaki belgeleri henüz imzalamadınız. Dernek binasına geldiğinizde yönetimden isteyip imzalayabilirsiniz; imzanız sisteme yönetim tarafından işlenir.</p>
+          <ul className="list">{unsigned.map((a) => (
+            <li key={a.id}>
+              <span><strong>{a.title}</strong> <span className="muted small">{a.kind === 'feragatname' ? 'Feragatname' : 'Sözleşme'}{a.version ? ` · v${a.version}` : ''}{a.is_required ? ' · zorunlu' : ''}</span>
+                {a.description && <span className="muted small" style={{ display: 'block' }}>{a.description}</span>}</span>
+            </li>
+          ))}</ul>
+        </Card>
+      )}
       {isSelf && (
         <Card title="Durumum ve bildirimler">
           <p className="muted small">Durumunuz acil çağrılarda ekibe gösterilir.{m.availability_at ? ` Son güncelleme: ${fmtDateTime(m.availability_at)}` : ''}</p>

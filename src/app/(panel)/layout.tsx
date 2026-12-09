@@ -43,7 +43,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     { href: '/acil', label: 'Acil Çağrı', icon: <Icon name="siren" />, badge: openCallouts.length },
     { href: '/duyurular', label: 'Duyurular', icon: <Icon name="megaphone" />, badge: unread },
     { href: '/takvim', label: 'Takvim (etkinlikler)', icon: <Icon name="calendar" /> },
-    { href: '/profil', label: 'Benim Bilgilerim', icon: <Icon name="user" /> },
+    { href: '/profil', label: 'Profilim', icon: <Icon name="user" /> },
     { href: '/rehber', label: 'Üye Rehberi (telefonlar)', icon: <Icon name="users" /> },
   ];
   const ekip: NavItem[] = [

@@ -2,7 +2,9 @@
 import { revalidatePath } from 'next/cache';
 import { requireUser } from '@/lib/auth';
 import { sql } from '@/lib/db';
-import { AVAILABILITY } from '@/lib/util';
+import { AVAILABILITY, BLOOD_TYPES } from '@/lib/util';
+import { enc } from '@/lib/crypto';
+import { audit } from '@/lib/audit';
 import { redirect } from 'next/navigation';
 import { cleanSchedule, WEEKDAYS, type DaySlot } from '@/lib/schedule';
 
@@ -41,4 +43,24 @@ export async function saveSupportAreasAction(fd: FormData) {
   });
   revalidatePath('/', 'layout');
   redirect('/profil?ok=' + encodeURIComponent('Destek alanlarınız kaydedildi. Teşekkürler!') + '#destek');
+}
+
+/** Üyenin kendi iletişim, sağlık ve acil durum bilgileri. Yalnızca bu alanlar güncellenir. */
+export async function updateMyInfoAction(fd: FormData) {
+  const u = await requireUser();
+  const s = (k: string, max: number) => String(fd.get(k) ?? '').trim().slice(0, max) || null;
+  const email = s('email', 150);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect('/profil/duzenle?err=' + encodeURIComponent('E-posta adresi geçersiz görünüyor. Kontrol edip tekrar deneyin.'));
+  const bt = String(fd.get('blood_type') ?? '');
+  await sql`update members set
+      phone = ${s('phone', 30)}, email = ${email}, address = ${s('address', 500)},
+      profession = ${s('profession', 120)}, driving_license = ${s('driving_license', 40)},
+      blood_type = ${BLOOD_TYPES.includes(bt) ? bt : null},
+      medications_enc = ${enc(s('medications', 1000))}, allergies_enc = ${enc(s('allergies', 1000))}, health_notes_enc = ${enc(s('health_notes', 1000))},
+      emergency_name = ${s('emergency_name', 120)}, emergency_relation = ${s('emergency_relation', 60)}, emergency_phone = ${s('emergency_phone', 30)},
+      updated_at = now()
+    where id = ${u.id}`;
+  await audit('member.self_update', 'member', u.id);
+  revalidatePath('/', 'layout');
+  redirect('/profil?ok=' + encodeURIComponent('Bilgileriniz kaydedildi. Teşekkürler!'));
 }
