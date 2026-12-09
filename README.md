@@ -19,7 +19,7 @@ Telefona uygulama gibi kurulabilir (PWA) ve anlık bildirim gönderebilir.
 | **Müsaitlik** | Her üye anlık durumunu (müsait, meşgul, şehir dışı, hasta, izinli) ve haftalık müsait gün/saatlerini profilinden seçer; acil çağrıda “planına göre şu an müsait” görünür |
 | **Destek Alanları** | Üyeler derneğe hangi konularda destek olabileceklerini işaretler (haberleşme, yemek dağıtımı, deprem/doğa arama kurtarma, sosyal medya, yazılım, fotoğraf, eğitim…). Yönetim, alan bazında kimlerin destek olabileceğini görür |
 | **Görev Kayıtları** | Operasyon, arama, tatbikat ve nöbetler; kim katıldı, kaç saat (yıllık gönüllü saati) |
-| **Eğitimler** | Eğitim kataloğu, geçerlilik süresi, temel eğitimler, **rozetler** (adıyla birlikte gösterilir), AFAD Kentsel Arama Kurtarma akreditasyon mührü (eğitimlerden ayrı), ilk yardım ve telsiz lisansı etiketleri, yeterlilik matrisi (üye × eğitim) |
+| **Eğitimler ve Rozetler** | Sosyal Medya ve Eğitim Birimi yeni eğitim ve rozet ekler (rozet önizlemeli, kenarlar otomatik kırpılır), eğitimi üyelere toplu işler. Eğitim kataloğu, geçerlilik süresi, temel eğitimler, **rozetler** (adıyla birlikte gösterilir), AFAD Kentsel Arama Kurtarma akreditasyon mührü (eğitimlerden ayrı), ilk yardım ve telsiz lisansı etiketleri, yeterlilik matrisi (üye × eğitim) |
 | **Etkinlik Takvimi** | Aylık takvim, katılım bildirimi (RSVP), kontenjan, telefona ekleme (.ics). Eğitime bağlı etkinlikte katılanlara eğitim kaydı otomatik işlenir |
 | **Toplantı Yoklaması** | Haftalık toplantılarda tik usulü yoklama, kişi başı katılım istatistiği (yalnızca Sosyal Medya ekibi) |
 | **Duyurular** | Sabitlenebilir duyurular, “Okudum” onayı ve kim okudu / okumadı listesi |

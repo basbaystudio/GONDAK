@@ -508,3 +508,19 @@ form.inline { display: inline; }
 .ph-badges { flex-basis: 100%; border-top: 1px dashed var(--line); padding-top: .7rem; }
 .ph-badges-title { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--muted); }
 .ph-badges .badge-tiles { margin-top: .4rem; }
+
+/* Eğitimler ve rozetler */
+.tr-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .9rem; }
+.tr-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .35rem; text-decoration: none; color: inherit; padding: 1.1rem .8rem; transition: transform .12s, box-shadow .12s; }
+.tr-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(17,17,17,.08); }
+.tr-card strong { line-height: 1.2; }
+.tr-card .tags { justify-content: center; }
+.tr-nobadge { width: 104px; height: 104px; border-radius: 50%; border: 2px dashed var(--line); display: grid; place-items: center; color: var(--muted); font-size: .8rem; line-height: 1.2; text-align: center; }
+.tr-add { border: 2px dashed var(--line); background: transparent; box-shadow: none; justify-content: center; }
+.tr-add .tr-nobadge { font-size: 2.4rem; border-color: var(--yellow); color: var(--black); }
+.badge-drop { display: flex; gap: 1rem; align-items: center; margin-bottom: .6rem; }
+.badge-preview { flex: none; width: 128px; height: 128px; border-radius: 50%; border: 2px dashed var(--yellow); background: var(--surface-2); display: grid; place-items: center; text-align: center; cursor: pointer; color: var(--muted); font-size: .8rem; line-height: 1.3; }
+.badge-preview.has { border-style: solid; border-color: transparent; background: transparent; }
+.badge-preview img { width: 128px; height: 128px; object-fit: contain; }
+.badge-preview:hover { border-color: var(--black); }
+.ink { color: var(--ink); }

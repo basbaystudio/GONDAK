@@ -4,7 +4,7 @@ export const PERMISSIONS = {
   'members.edit': 'Üye ekleme / düzenleme',
   'members.import': "Excel'den toplu üye aktarma",
   'members.delete': 'Üye kaydını kalıcı silme',
-  'trainings.manage': 'Eğitim kataloğu ve üyelerin eğitimlerini yönetme',
+  'trainings.manage': 'Eğitim ve rozet ekleme / düzenleme, üyelerin eğitimlerini yönetme',
   'documents.view': 'Üye belgelerini, sözleşme ve feragatnameleri görüntüleme',
   'documents.manage': 'Belge yükleme / silme, sözleşme ve feragatname kaydı',
   'accounts.manage': 'Üyelere giriş bilgisi tanımlama, şifre sıfırlama',

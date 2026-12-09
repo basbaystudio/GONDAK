@@ -5,14 +5,17 @@ import { requirePerm } from '@/lib/auth';
 import { audit } from '@/lib/audit';
 import { putFile, deleteFile, MAX_UPLOAD } from '@/lib/storage';
 import { randomToken } from '@/lib/crypto';
+import { cleanDate, addMonths } from '@/lib/util';
 
-/** Rozet görseli: şeffaflık korunarak 256px PNG'ye çevrilir */
+/** Rozet görseli: kenar boşlukları kırpılır, şeffaflık korunarak 320px kare PNG'ye çevrilir */
 async function badgeFrom(f: FormDataEntryValue | null): Promise<Buffer | 'err' | null> {
   if (!f || typeof f === 'string' || !f.size) return null;
   if (f.size > MAX_UPLOAD) return 'err';
   try {
     const sharp = (await import('sharp')).default;
-    return await sharp(Buffer.from(await f.arrayBuffer()), { limitInputPixels: 40_000_000 }).resize(256, 256, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+    const trimmed = await sharp(Buffer.from(await f.arrayBuffer()), { limitInputPixels: 40_000_000 }).rotate().trim().png().toBuffer().catch(() => null);
+    const src = trimmed ?? Buffer.from(await f.arrayBuffer());
+    return await sharp(src).resize(320, 320, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png({ compressionLevel: 9 }).toBuffer();
   } catch { return 'err'; }
 }
 
@@ -27,19 +30,23 @@ export async function saveTrainingAction(fd: FormData) {
     is_core: !!fd.get('is_core'),
     is_active: id ? !!fd.get('is_active') : true,
   };
-  if (!d.name) redirect('/egitimler?err=' + encodeURIComponent('Eğitim adı zorunludur.'));
+  const formUrl = id ? `/egitimler/${id}` : '/egitimler/yeni';
+  if (!d.name) redirect(formUrl + '?err=' + encodeURIComponent('Eğitim adı zorunludur.'));
+  const [dupe] = await sql`select id from trainings where lower(name) = lower(${d.name}) and id <> ${id}`;
+  if (dupe) redirect(formUrl + '?err=' + encodeURIComponent('Bu isimde bir eğitim zaten var.'));
   const badge = await badgeFrom(fd.get('badge'));
-  if (badge === 'err') redirect('/egitimler?err=' + encodeURIComponent('Rozet görseli okunamadı (PNG, JPG, WEBP veya SVG, en fazla 10 MB).'));
+  if (badge === 'err') redirect(formUrl + '?err=' + encodeURIComponent('Rozet görseli okunamadı (PNG, JPG, WEBP veya SVG, en fazla 10 MB).'));
   const old = id ? (await sql`select badge_key from trainings where id = ${id}`)[0]?.badge_key : null;
   let badge_key: string | null | undefined;
   if (badge) { badge_key = `badges/${randomToken(12)}.png`; await putFile(badge_key, badge, 'image/png'); }
   else if (fd.get('badge_remove')) badge_key = null;
   const row = badge_key === undefined ? d : { ...d, badge_key };
+  let tid = id;
   if (id) await sql`update trainings set ${sql(row)} where id = ${id}`;
-  else await sql`insert into trainings ${sql(row)}`;
+  else tid = (await sql`insert into trainings ${sql(row)} returning id`)[0].id;
   if (badge_key !== undefined && old && !old.startsWith('rozetler/')) await deleteFile(old);
-  await audit(id ? 'training.update' : 'training.create', 'training', id || null, d.name);
-  redirect('/egitimler?ok=' + encodeURIComponent('Eğitim kaydedildi.'));
+  await audit(id ? 'training.update' : 'training.create', 'training', tid, d.name + (badge ? ' (rozet yüklendi)' : ''));
+  redirect(`/egitimler/${tid}?ok=` + encodeURIComponent(id ? 'Eğitim kaydedildi.' : 'Eğitim oluşturuldu. Aşağıdan bu eğitimi alan üyeleri işaretleyebilirsiniz.'));
 }
 
 export async function deleteTrainingAction(fd: FormData) {
@@ -53,4 +60,24 @@ export async function deleteTrainingAction(fd: FormData) {
   await sql`delete from trainings where id = ${id}`;
   await audit('training.delete', 'training', id);
   redirect('/egitimler?ok=' + encodeURIComponent('Eğitim silindi.'));
+}
+
+/** Eğitimi seçilen üyelere toplu işler (aynı tarihli kayıt varsa tekrar eklemez) */
+export async function bulkAssignTrainingAction(fd: FormData) {
+  const u = await requirePerm('trainings.manage');
+  const id = Number(fd.get('id'));
+  const [t] = await sql`select * from trainings where id = ${id}`;
+  if (!t) redirect('/egitimler');
+  const done = cleanDate(fd.get('completed_date'));
+  if (!done) redirect(`/egitimler/${id}?err=` + encodeURIComponent('Eğitim tarihi zorunludur.') + '#toplu');
+  const ids = [...new Set(fd.getAll('member').map(Number).filter(Boolean))];
+  if (!ids.length) redirect(`/egitimler/${id}?err=` + encodeURIComponent('En az bir üye seçin.') + '#toplu');
+  const exp = t.validity_months ? addMonths(done!, t.validity_months) : null;
+  const provider = String(fd.get('provider') ?? '').trim().slice(0, 150) || null;
+  const r = await sql`insert into member_trainings (member_id, training_id, completed_date, expiry_date, provider, created_by)
+    select m.id, ${id}, ${done}, ${exp}, ${provider}, ${u.id} from members m
+    where m.id = any(${ids}::int[]) and not m.system_account
+      and not exists (select 1 from member_trainings x where x.member_id = m.id and x.training_id = ${id} and x.completed_date = ${done})`;
+  await audit('training.bulk', 'training', id, `${r.count} üye, ${done}`);
+  redirect(`/egitimler/${id}?ok=` + encodeURIComponent(`${r.count} üyeye “${t.name}” eğitimi işlendi${r.count < ids.length ? ` (${ids.length - r.count} üyede zaten vardı)` : ''}.`));
 }

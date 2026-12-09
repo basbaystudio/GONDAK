@@ -50,6 +50,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     (p('members.view') || p('members.edit')) && { href: '/birimler', label: 'Birimler', icon: <Icon name="grid" /> },
     p('members.view') && { href: '/destek', label: 'Destek Alanları', icon: <Icon name="check" /> },
     (p('members.view') || p('operations.manage')) && { href: '/gorevler', label: 'Görev Kayıtları', icon: <Icon name="flag" /> },
+    p('trainings.manage') && { href: '/egitimler', label: 'Eğitimler ve Rozetler', icon: <Icon name="book" /> },
     (p('trainings.manage') || p('members.view')) && { href: '/egitimler/matris', label: 'Yeterlilik Matrisi', icon: <Icon name="grid" /> },
     p('attendance.manage') && { href: '/yoklama', label: 'Toplantı Yoklaması', icon: <Icon name="check" /> },
     p('dues.manage') && { href: '/aidat', label: 'Aidat', icon: <Icon name="wallet" /> },
@@ -59,7 +60,6 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     p('vehicles.manage') && { href: '/araclar', label: 'Araçlar', icon: <Icon name="truck" /> },
   ].filter(Boolean) as NavItem[];
   const yonetim: NavItem[] = [
-    p('trainings.manage') && { href: '/egitimler', label: 'Eğitim Kataloğu', icon: <Icon name="book" /> },
     p('documents.manage') && { href: '/sozlesmeler', label: 'Sözleşmeler', icon: <Icon name="file" /> },
     p('notify.send') && { href: '/bildirim', label: 'Bildirim Gönder', icon: <Icon name="bell" /> },
     p('roles.manage') && { href: '/roller', label: 'Roller & Yetkiler', icon: <Icon name="shield" /> },
