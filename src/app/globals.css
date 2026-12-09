@@ -608,3 +608,27 @@ div.danger-zone form { margin: 0; }
 .page-loading .spin { width: 42px; height: 42px; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--yellow); animation: spin .8s linear infinite; }
 .page-loading-slow { display: flex; flex-direction: column; align-items: center; gap: .6rem; max-width: 320px; color: var(--ink-2); font-weight: 500; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Acil çağrı yanıt butonları: telefonda alt alta, tam genişlik (sağa taşmasın) */
+.respond { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.respond .btn { white-space: normal; min-width: 0; padding-left: .5rem; padding-right: .5rem; }
+@media (max-width: 640px) {
+  .respond { grid-template-columns: minmax(0, 1fr); }
+  .respond .btn { width: 100%; min-height: 60px; flex-direction: row; font-size: 1.1rem; }
+  .respond .respond-late { flex-direction: row; }
+  .respond .respond-late select { flex: 0 0 auto; width: auto; }
+  .respond .respond-late .btn { flex: 1; }
+}
+
+/* Telefonda sağa taşmayı önle */
+input[type=radio] { width: 18px; height: 18px; min-height: 0; accent-color: var(--black); flex: none; padding: 0; }
+.seg input[type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.seg label { position: relative; }
+.shell > *, .content, .grid-2 > *, .grid-wide-first > *, .card, .form > * { min-width: 0; }
+.tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.tabs a, .tabs .tab { white-space: nowrap; flex: none; }
+.card-head { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .weekly-row { grid-template-columns: 1fr; gap: .35rem; }
+  .seg { display: flex; flex-wrap: wrap; }
+}
