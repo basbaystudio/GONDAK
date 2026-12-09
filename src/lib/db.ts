@@ -14,7 +14,11 @@ function create() {
   const local = /localhost|127\.0\.0\.1/.test(url);
   return postgres(url, {
     max: local ? 10 : 3,
-    idle_timeout: 20,
+    // Sunucusuz ortamda bağlantılar uyutulup uyandırılır: bayat bağlantıyı uzun tutma,
+    // bağlanamazsa sonsuza kadar bekleme.
+    idle_timeout: 10,
+    max_lifetime: 60 * 5,
+    connect_timeout: 10,
     onnotice: () => {}, // "already exists, skipping" gibi bilgi mesajlarını kayda yazma
     prepare: false, // Supabase transaction pooler (6543) ile uyumlu
     ssl: local ? false : 'require',
@@ -26,7 +30,7 @@ function create() {
       numeric: { to: 1700, from: [1700], serialize: (x: unknown) => String(x), parse: (x: string) => Number(x) },
       bigint: { to: 20, from: [20], serialize: (x: unknown) => String(x), parse: (x: string) => Number(x) },
     },
-    connection: { TimeZone: 'Europe/Istanbul' },
+    connection: { TimeZone: 'Europe/Istanbul', statement_timeout: 20000, lock_timeout: 5000 } as any,
   });
 }
 
