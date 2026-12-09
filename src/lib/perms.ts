@@ -12,7 +12,7 @@ export const PERMISSIONS = {
   'events.manage': 'Etkinlik takvimi ve etkinlik katılım listeleri',
   'notify.send': 'Anlık bildirim gönderme',
   'announcements.manage': 'Duyuru yayınlama ve okunma takibi',
-  'callout.send': 'Acil çağrı başlatma ve yanıtları izleme',
+  'callout.send': 'Acil çağrı başlatma (tüm üyelere acil bildirim) — yalnızca yönetim',
   'operations.manage': 'Görev / operasyon kaydı tutma',
   'inventory.manage': 'Malzeme envanteri ve zimmet',
   'vehicles.manage': 'Araç takibi',
@@ -24,15 +24,19 @@ export const PERMISSIONS = {
 
 export type Perm = keyof typeof PERMISSIONS;
 export const ALL_PERMS = Object.keys(PERMISSIONS) as Perm[];
+/** Acil çağrı yalnızca yönetime (başkan, başkan yardımcısı, yönetim kurulu) verilir */
+const MANAGEMENT_VIEW: Perm[] = ['members.view', 'members.sensitive', 'documents.view', 'callout.send', 'announcements.manage', 'events.manage', 'operations.manage', 'audit.view', 'export'];
 
 export const DEFAULT_ROLES: { name: string; description: string; perms: Perm[]; system?: boolean }[] = [
   { name: 'Sistem Yöneticisi', description: 'Tam yetki. Bu rol kısıtlanamaz ve silinemez.', perms: ALL_PERMS, system: true },
-  { name: 'Sosyal Medya', description: 'Panel yönetimi: tüm yetkiler, yoklama, bildirim, duyuru', perms: ALL_PERMS },
+  { name: 'Sosyal Medya', description: 'Panel yönetimi: acil çağrı hariç tüm yetkiler', perms: ALL_PERMS.filter((p) => p !== 'callout.send') },
   {
     name: 'Dernek Başkanı',
-    description: 'Tüm bilgileri görüntüler; acil çağrı, duyuru, görev ve aidat yönetir',
-    perms: ['members.view', 'members.sensitive', 'documents.view', 'audit.view', 'export', 'callout.send', 'announcements.manage', 'operations.manage', 'dues.manage', 'events.manage'],
+    description: 'Tüm bilgileri görüntüler; acil çağrı başlatır, duyuru, görev ve aidat yönetir',
+    perms: [...MANAGEMENT_VIEW, 'dues.manage'],
   },
+  { name: 'Dernek Başkan Yardımcısı', description: 'Başkanla aynı görünüm; acil çağrı başlatabilir', perms: [...MANAGEMENT_VIEW, 'dues.manage'] },
+  { name: 'Yönetim Kurulu', description: 'Yönetim kurulu üyesi: üyeleri görür, acil çağrı başlatabilir', perms: MANAGEMENT_VIEW },
   {
     name: 'Eğitim Birimi',
     description: 'Üye bilgileri, eğitimler, belgeler; üyelere giriş bilgisi tanımlar',
@@ -41,6 +45,6 @@ export const DEFAULT_ROLES: { name: string; description: string; perms: Perm[]; 
   {
     name: 'Lojistik',
     description: 'Malzeme, araç ve operasyon hazırlığı; sağlık bilgilerini görür',
-    perms: ['members.view', 'members.sensitive', 'inventory.manage', 'vehicles.manage', 'callout.send', 'operations.manage'],
+    perms: ['members.view', 'members.sensitive', 'inventory.manage', 'vehicles.manage', 'operations.manage'],
   },
 ];

@@ -109,5 +109,54 @@ export function Hidden(props: Record<string, string | number | null | undefined>
 export function Badge({ t, size = 28 }: { t: { id?: number; training_id?: number; name?: string; badge_key?: string | null }; size?: number }) {
   if (!t.badge_key) return null;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img className="tr-badge" src={`${BASE}/api/rozet/${t.training_id ?? t.id}?v=${t.badge_key.slice(-12, -4)}`} alt={t.name ?? 'Rozet'} title={t.name} width={size} height={size} loading="lazy" />;
+  // Hazır rozetler public/rozetler altında durur; yüklenen rozetler depodan /api/rozet ile gelir
+  const src = t.badge_key.startsWith('rozetler/') ? `${BASE}/${t.badge_key}` : `${BASE}/api/rozet/${t.training_id ?? t.id}?v=${t.badge_key.slice(-12, -4)}`;
+  return <img className="tr-badge" src={src} alt={t.name ?? 'Rozet'} title={t.name} width={size} height={size} loading="lazy" />;
+}
+
+export const afadValid = (m: { afad_accredited?: boolean; afad_expiry?: string | null }) =>
+  !!m.afad_accredited && !(m.afad_expiry && (daysUntil(m.afad_expiry) ?? 0) < 0);
+
+/** Üye kartında eğitim rozetlerinden ayrı duran AFAD akreditasyon mührü */
+export function AfadSeal({ m }: { m: { afad_accredited?: boolean; afad_expiry?: string | null; afad_no?: string | null } }) {
+  if (!afadValid(m)) return null;
+  return (
+    <div className="accred" title="AFAD Kentsel Arama Kurtarma akreditasyonu">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`${BASE}/rozetler/afad-kentsel-arama-kurtarma.png`} alt="" width={84} height={84} />
+      <div>
+        <span className="accred-kicker">Akrediteli gönüllü</span>
+        <strong>AFAD Kentsel<br />Arama Kurtarma</strong>
+        <span className="accred-meta">{m.afad_no ? `No ${m.afad_no}` : ''}{m.afad_no && m.afad_expiry ? ' · ' : ''}{m.afad_expiry ? `${fmtDate(m.afad_expiry)} tarihine kadar` : ''}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Liste ve rehberde fotoğrafın köşesinde küçük AFAD kalkanı */
+export function AvatarAfad({ m, cls = '' }: { m: { id: number; first_name?: string; last_name?: string; photo_key?: string | null; afad_accredited?: boolean; afad_expiry?: string | null }; cls?: string }) {
+  return (
+    <span className="av-wrap">
+      <Avatar m={m} cls={cls} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {afadValid(m) && <img className="av-afad" src={`${BASE}/rozetler/afad-kentsel-arama-kurtarma.png`} alt="AFAD akrediteli" title="AFAD Kentsel Arama Kurtarma akrediteli" width={26} height={26} />}
+    </span>
+  );
+}
+
+/** AFAD akreditasyonu işaretli (ve süresi geçmemiş) üyelere otomatik verilen rozet */
+export function AfadBadge({ m, size = 28 }: { m: { afad_accredited?: boolean; afad_expiry?: string | null }; size?: number }) {
+  if (!m.afad_accredited || (m.afad_expiry && (daysUntil(m.afad_expiry) ?? 0) < 0)) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className="tr-badge" src={`${BASE}/rozetler/afad-kentsel-arama-kurtarma.png`} alt="AFAD Kentsel Arama Kurtarma akreditasyonu" title="AFAD Kentsel Arama Kurtarma akrediteli" width={size} height={size} loading="lazy" />;
+}
+
+/** Rozet + altında eğitimin adı (rozetteki yazı küçük boyutta okunamayabildiği için) */
+export function BadgeTile({ t, size = 64 }: { t: { id?: number; training_id?: number; name?: string; badge_key?: string | null }; size?: number }) {
+  return (
+    <figure className="badge-tile" style={{ width: size + 34 }}>
+      <Badge t={t} size={size} />
+      <figcaption>{t.name}</figcaption>
+    </figure>
+  );
 }

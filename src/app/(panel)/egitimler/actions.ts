@@ -37,7 +37,7 @@ export async function saveTrainingAction(fd: FormData) {
   const row = badge_key === undefined ? d : { ...d, badge_key };
   if (id) await sql`update trainings set ${sql(row)} where id = ${id}`;
   else await sql`insert into trainings ${sql(row)}`;
-  if (badge_key !== undefined && old) await deleteFile(old);
+  if (badge_key !== undefined && old && !old.startsWith('rozetler/')) await deleteFile(old);
   await audit(id ? 'training.update' : 'training.create', 'training', id || null, d.name);
   redirect('/egitimler?ok=' + encodeURIComponent('Eğitim kaydedildi.'));
 }

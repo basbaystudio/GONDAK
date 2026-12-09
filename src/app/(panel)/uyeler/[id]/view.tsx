@@ -6,10 +6,14 @@ import { dec } from '@/lib/crypto';
 import { audit } from '@/lib/audit';
 import { vapidKeys } from '@/lib/push';
 import { BASE, DOC_CATEGORIES, fmtDate, fmtDateTime, humanSize, today, OP_KINDS, ITEM_STATUS, AVAILABILITY } from '@/lib/util';
-import { Avatar, Card, ExpiryBadge, Kv, Avail, Hidden, Badge } from '@/components/ui';
+import { Avatar, Card, ExpiryBadge, Kv, Avail, Hidden, Badge, AfadSeal, BadgeTile } from '@/components/ui';
 import { Submit } from '@/components/client';
 import { PushToggle } from '@/components/push';
 import { AvailabilityPicker } from '../../profil/availability';
+import { WeeklyAvailabilityForm } from '../../profil/weekly';
+import { PhotoEditor } from './photo';
+import { saveSupportAreasAction } from '../../profil/actions';
+import { cleanSchedule, scheduleSummary } from '@/lib/schedule';
 import { trainingAction, documentAction, agreementAction, deleteMemberAction } from '../actions';
 
 function Lic({ has: h, no, expiry, extra }: { has: boolean; no?: string; expiry?: string; extra?: string }) {
@@ -33,6 +37,9 @@ export async function MemberView({ id, self = false }: { id: number; self?: bool
   const docsOk = canViewDocs(u, id);
   if (sens && !isSelf) await audit('member.view_sensitive', 'member', id);
 
+  const areas = await sql`select a.id, a.name, a.category, (ma.member_id is not null) as mine from support_areas a
+    left join member_support_areas ma on ma.area_id = a.id and ma.member_id = ${id}
+    where ${isSelf ? sql`a.is_active or ma.member_id is not null` : sql`ma.member_id is not null`} order by a.sort, a.name`;
   const [trainings, docs, agreements, roles, ops, items, dues] = await Promise.all([
     sql`select mt.*, t.name, t.category, t.badge_key from member_trainings mt join trainings t on t.id = mt.training_id where mt.member_id = ${id} order by mt.completed_date desc nulls last`,
     docsOk ? sql`select * from documents where member_id = ${id} order by created_at desc` : Promise.resolve([] as any[]),
@@ -58,27 +65,43 @@ export async function MemberView({ id, self = false }: { id: number; self?: bool
   return (
     <>
       <div className="profile-head card">
-        <Avatar m={m as any} cls="avatar-xl" />
+        {has(u, 'members.edit') && !m.system_account
+          ? <PhotoEditor id={id} hasPhoto={!!m.photo_key}><Avatar m={m as any} cls="avatar-xl" /></PhotoEditor>
+          : <Avatar m={m as any} cls="avatar-xl" />}
         <div className="ph-body">
           <h1>{m.first_name} {m.last_name}</h1>
           <p className="muted">{m.member_no ? `Üye No: ${m.member_no} · ` : ''}{m.unit_name ? <Link href={`/birimler/${m.unit_id}`}>{m.unit_name}</Link> : ''}</p>
           <div className="tags">
             <span className={`badge ${m.status === 'aktif' ? 'badge-green' : 'badge-gray'}`}>{m.status === 'aktif' ? 'Aktif' : 'Pasif'}</span>
             <span className={`badge ${m.is_operational ? 'badge-yellow' : 'badge-gray'}`}>{m.is_operational ? 'Operasyonel' : 'Operasyonel değil'}</span>
-            {m.afad_accredited && <span className="badge badge-dark">AFAD Akrediteli</span>}
             {sens && m.blood_type && <span className="badge badge-red">Kan: {m.blood_type}</span>}
             <Avail v={m.availability} />
             {roles.map((r) => <span key={r.name} className="chip">{r.name}</span>)}
           </div>
-          <div className="badge-row">
-            {[...new Map(trainings.filter((t) => t.badge_key && (!t.expiry_date || t.expiry_date >= today())).map((t) => [t.training_id, t])).values()].map((t) => <Badge key={t.training_id} t={t} size={44} />)}
-          </div>
+          {(m.first_aid || m.radio) && (
+            <div className="lic-row">
+              {m.first_aid && <span className={`lic-pill ${m.first_aid_expiry && m.first_aid_expiry < today() ? 'lic-exp' : ''}`} title={m.first_aid_expiry ? `Bitiş ${fmtDate(m.first_aid_expiry)}` : undefined}>
+                <span className="lic-ico">✚</span> İlk Yardım Lisansı{m.first_aid_expiry && m.first_aid_expiry < today() ? ' · süresi doldu' : ''}</span>}
+              {m.radio && <span className={`lic-pill ${m.radio_expiry && m.radio_expiry < today() ? 'lic-exp' : ''}`} title={m.radio_expiry ? `Bitiş ${fmtDate(m.radio_expiry)}` : undefined}>
+                <span className="lic-ico">📻</span> Telsiz Lisansı{m.radio_class ? ` · ${m.radio_class}` : ''}{m.radio_callsign ? ` · ${m.radio_callsign}` : ''}{m.radio_expiry && m.radio_expiry < today() ? ' · süresi doldu' : ''}</span>}
+            </div>
+          )}
         </div>
+        <AfadSeal m={m} />
         <div className="ph-actions">
           {has(u, 'members.edit') && <Link className="btn btn-primary" href={`/uyeler/${id}/duzenle`}>Düzenle</Link>}
           {(has(u, 'accounts.manage') || has(u, 'roles.manage')) && <Link className="btn" href={`/uyeler/${id}/hesap`}>Giriş & Roller</Link>}
           {isSelf && <Link className="btn" href="/sifre">Şifre değiştir</Link>}
         </div>
+        {(() => {
+          const bs = [...new Map(trainings.filter((t) => t.badge_key && (!t.expiry_date || t.expiry_date >= today())).map((t) => [t.training_id, t])).values()];
+          return bs.length ? (
+            <div className="ph-badges">
+              <span className="ph-badges-title">Eğitim rozetleri</span>
+              <div className="badge-row badge-tiles" aria-label="Eğitim rozetleri">{bs.map((t) => <BadgeTile key={t.training_id} t={t} size={64} />)}</div>
+            </div>
+          ) : null;
+        })()}
       </div>
 
       {isSelf && (
@@ -89,6 +112,33 @@ export async function MemberView({ id, self = false }: { id: number; self?: bool
           <PushToggle vapid={vapid} />
         </Card>
       )}
+      {isSelf ? (
+        <Card title="Müsait olduğum günler ve saatler" id="musaitlik">
+          <p className="muted small">Haftalık planınız acil çağrı ve görev planlamasında ekibe gösterilir. Anlık durumunuz (yukarıda) her zaman önceliklidir.</p>
+          <WeeklyAvailabilityForm initial={cleanSchedule(m.weekly_availability)} />
+        </Card>
+      ) : null}
+      {isSelf ? (
+        <Card title="Derneğe hangi konularda destek olabilirim?" id="destek">
+          <p className="muted small">Bildiğiniz, yapabildiğiniz ya da yapmak istediğiniz her şeyi işaretleyin. Yönetim, ihtiyaç olduğunda kime ulaşacağını buradan görür.</p>
+          <form action={saveSupportAreasAction} className="form">
+            {[...new Set(areas.map((a) => a.category ?? 'Diğer'))].map((cat) => (
+              <fieldset key={cat} className="area-group"><legend>{cat === 'Saha' ? 'Sahada' : cat === 'Destek' ? 'Masa başı / destek' : cat}</legend>
+                <div className="area-chips">{areas.filter((a) => (a.category ?? 'Diğer') === cat).map((a) => (
+                  <label key={a.id} className="area-chip"><input type="checkbox" name="area" value={a.id} defaultChecked={a.mine} /><span>{a.name}</span></label>
+                ))}</div>
+              </fieldset>
+            ))}
+            <label>Listede olmayan başka bir konu / not<input name="support_note" maxLength={300} defaultValue={m.support_note ?? ''} placeholder="Örn. dron kullanabilirim, aşçıyım, İngilizce biliyorum" /></label>
+            <Submit>Kaydet</Submit>
+          </form>
+        </Card>
+      ) : (areas.length > 0 || m.support_note) ? (
+        <Card title="Destek olabileceği alanlar">
+          <div className="area-chips">{areas.map((a) => <Link key={a.id} className="area-chip on" href={`/destek?alan=${a.id}`}><span>{a.name}</span></Link>)}</div>
+          {m.support_note && <p className="small">Not: {m.support_note}</p>}
+        </Card>
+      ) : null}
 
       <div className="grid-2">
         <Card title="Kişisel bilgiler">
@@ -110,6 +160,7 @@ export async function MemberView({ id, self = false }: { id: number; self?: bool
             <Kv label="Durum">{m.status === 'aktif' ? 'Aktif' : 'Pasif'}</Kv>
             <Kv label="Operasyonel">{m.is_operational ? 'Evet' : 'Hayır'}</Kv>
             <Kv label="Birim">{m.unit_name}</Kv>
+            <Kv label="Müsait gün/saatler">{scheduleSummary(cleanSchedule(m.weekly_availability))}</Kv>
             <Kv label="Müsaitlik">{AVAILABILITY[m.availability]}</Kv>
             <Kv label="Görev sayısı / saati">{ops.length ? `${ops.length} görev · ${opHours} saat` : null}</Kv>
             {has(u, 'members.edit') && m.notes && <Kv label="Notlar">{m.notes}</Kv>}

@@ -14,7 +14,6 @@ export default async function CalloutsPage() {
       count(r.*) filter (where r.response = 'geliyor')::int as go, count(r.*) filter (where r.response = 'gecikmeli')::int as late,
       count(r.*) filter (where r.response = 'gelemiyor')::int as no, max(case when r.member_id = ${u.id} then r.response end) as mine
     from callouts c left join callout_responses r on r.callout_id = c.id group by c.id order by c.status = 'acik' desc, c.created_at desc limit 40`;
-  const units = has(u, 'callout.send') ? await sql`select id, name from units where is_active order by sort, name` : [];
   const [{ ready }] = await sql`select count(*)::int as ready from members where status = 'aktif' and is_operational and not system_account and availability = 'musait'`;
   return (
     <>
@@ -28,8 +27,8 @@ export default async function CalloutsPage() {
             <label>Toplanma tarihi<input type="date" name="meet_date" defaultValue={today()} /></label>
             <label>Toplanma saati<input type="time" name="meet_time" /></label>
             <label className="span-2">Açıklama / malzeme notu<textarea name="message" rows={2} maxLength={2000} /></label>
-            <label>Kime<select name="audience" defaultValue="operational"><option value="operational">Operasyonel üyeler</option><option value="all">Tüm aktif üyeler</option>{units.map((x) => <option key={x.id} value={`unit:${x.id}`}>Birim: {x.name}</option>)}</select></label>
-            <div className="span-2"><Submit className="btn btn-danger btn-lg" confirm="Acil çağrı gönderilsin mi? Seçilen üyelerin telefonuna acil bildirim gider.">ÇAĞRIYI BAŞLAT</Submit></div>
+            <p className="span-2 small"><b>Bildirim birim ayrımı yapılmadan tüm aktif üyelere gider</b> ve telefonda acil (titreşimli, ekranda kalan) bildirim olarak görünür.</p>
+            <div className="span-2"><Submit className="btn btn-danger btn-lg" confirm="Acil çağrı başlatılsın mı? Tüm aktif üyelerin telefonuna acil bildirim gider.">ÇAĞRIYI BAŞLAT</Submit></div>
           </form>
         </Card>
       )}

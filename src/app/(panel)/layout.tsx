@@ -48,6 +48,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const ekip: NavItem[] = [
     p('members.view') && { href: '/uyeler', label: 'Üyeler', icon: <Icon name="users" /> },
     (p('members.view') || p('members.edit')) && { href: '/birimler', label: 'Birimler', icon: <Icon name="grid" /> },
+    p('members.view') && { href: '/destek', label: 'Destek Alanları', icon: <Icon name="check" /> },
     (p('members.view') || p('operations.manage')) && { href: '/gorevler', label: 'Görev Kayıtları', icon: <Icon name="flag" /> },
     (p('trainings.manage') || p('members.view')) && { href: '/egitimler/matris', label: 'Yeterlilik Matrisi', icon: <Icon name="grid" /> },
     p('attendance.manage') && { href: '/yoklama', label: 'Toplantı Yoklaması', icon: <Icon name="check" /> },

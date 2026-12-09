@@ -58,6 +58,21 @@ create table if not exists units (
   sort int not null default 0,
   is_active boolean not null default true
 );
+-- Destek alanları: üyenin derneğe hangi konularda katkı verebileceği (kendisi seçer)
+create table if not exists support_areas (
+  id serial primary key,
+  name varchar(80) not null unique,
+  category varchar(60),
+  sort int not null default 0,
+  is_active boolean not null default true
+);
+create table if not exists member_support_areas (
+  member_id int not null references members(id) on delete cascade,
+  area_id int not null references support_areas(id) on delete cascade,
+  primary key (member_id, area_id)
+);
+alter table members add column if not exists support_note varchar(300);
+alter table members add column if not exists weekly_availability jsonb not null default '{}';
 alter table members add column if not exists unit_id int references units(id) on delete set null;
 create index if not exists ix_members_unit on members(unit_id);
 

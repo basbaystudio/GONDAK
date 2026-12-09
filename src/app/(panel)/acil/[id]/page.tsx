@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireUser, has } from '@/lib/auth';
 import { sql } from '@/lib/db';
-import { fmtDateTime, fmtDate } from '@/lib/util';
+import { fmtDateTime, fmtDate, nowLocal } from '@/lib/util';
+import { cleanSchedule, availableAt } from '@/lib/schedule';
 import { Card, PageHead, Hidden, Avatar, Avail } from '@/components/ui';
 import { Submit, AutoRefresh } from '@/components/client';
 import { respondAction, closeCalloutAction } from '../actions';
@@ -15,13 +16,14 @@ export default async function CalloutPage({ params }: { params: Promise<{ id: st
   const [c] = await sql`select c.*, m.first_name, m.last_name, un.name as unit_name from callouts c left join members m on m.id = c.created_by
     left join units un on c.audience = 'unit:' || un.id where c.id = ${id}`;
   if (!c) notFound();
-  const people = await sql`select m.id, m.first_name, m.last_name, m.photo_key, un.name as unit_name, m.phone, m.blood_type, m.availability, m.is_operational,
+  const people = await sql`select m.id, m.first_name, m.last_name, m.photo_key, un.name as unit_name, m.weekly_availability, m.phone, m.blood_type, m.availability, m.is_operational,
       r.response, r.eta_minutes, r.note, r.updated_at
     from members m left join units un on un.id = m.unit_id left join callout_responses r on r.member_id = m.id and r.callout_id = ${id}
     where not m.system_account and m.status = 'aktif' and (r.member_id is not null or ${c.audience} = 'all'
       or (${c.audience} = 'operational' and m.is_operational) or ${c.audience} = 'unit:' || m.unit_id)
     order by r.updated_at nulls last, m.first_name`;
   const mine = people.find((p) => p.id === u.id);
+  const now = nowLocal();
   const open = c.status === 'acik';
   const sens = has(u, 'members.sensitive'), manage = has(u, 'callout.send');
   const col = (k: string | null) => people.filter((p) => (p.response ?? null) === k);
@@ -75,6 +77,7 @@ export default async function CalloutPage({ params }: { params: Promise<{ id: st
                       {sens && p.blood_type && <span className="badge badge-red">{p.blood_type}</span>}
                     </div>
                     {!p.response && <Avail v={p.availability} />}
+                    {!p.response && (() => { const a = availableAt(cleanSchedule(p.weekly_availability), now); return a === null ? null : <span className={`small ${a ? 'text-green' : 'muted'}`}> · {a ? 'Planına göre şu an müsait' : 'Planına göre şu an müsait değil'}</span>; })()}
                     {p.note && <div className="small">“{p.note}”</div>}
                   </div>
                 </li>

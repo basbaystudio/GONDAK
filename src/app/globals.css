@@ -440,3 +440,71 @@ form.inline { display: inline; }
 .check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .35rem .9rem; margin: .5rem 0 1rem; }
 .tabs-wrap { flex-wrap: wrap; }
 .form-grid > .btn, .form-grid > button { align-self: end; justify-self: start; }
+
+/* Haftalık müsaitlik */
+.weekly-row { display: grid; grid-template-columns: 110px auto 1fr; gap: .6rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--line); }
+.weekly-row:last-of-type { border-bottom: 0; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg label { padding: .35rem .7rem; font-size: .85rem; cursor: pointer; background: var(--surface); border-right: 1px solid var(--line); white-space: nowrap; }
+.seg label:last-child { border-right: 0; }
+.seg label.on { background: var(--black); color: var(--yellow); font-weight: 650; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.weekly-times { display: inline-flex; gap: .4rem; align-items: center; }
+.weekly-times input { width: auto; }
+.weekly-row.mode-tum b { color: var(--green); }
+.text-green { color: var(--green); }
+@media (max-width: 700px) { .weekly-row { grid-template-columns: 1fr; gap: .3rem; } .seg label { padding: .35rem .5rem; } }
+
+/* Lisanslar ve AFAD akreditasyon mührü (eğitim rozetlerinden ayrı) */
+.lic-row { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .55rem; }
+.lic-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .7rem .25rem .3rem; border-radius: 99px; background: var(--black); color: #fff; font-size: .8rem; font-weight: 650; }
+.lic-pill .lic-ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--yellow); color: var(--black); font-size: .75rem; }
+.lic-pill.lic-exp { background: var(--red-soft); color: var(--red); }
+.lic-pill.lic-exp .lic-ico { background: var(--red); color: #fff; }
+.accred { display: flex; align-items: center; gap: .8rem; padding: .7rem 1.1rem .7rem .7rem; border-radius: 14px; color: #fff;
+  background: linear-gradient(135deg, #0b2a6b 0%, #133b91 55%, #c8102e 140%); box-shadow: 0 6px 18px rgba(11,42,107,.25), inset 0 0 0 1px rgba(255,255,255,.15); }
+.accred img { width: 84px; height: 84px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); flex: none; }
+.accred strong { display: block; font-size: 1rem; line-height: 1.15; letter-spacing: .01em; }
+.accred-kicker { display: block; font-size: .66rem; text-transform: uppercase; letter-spacing: .12em; color: var(--yellow); font-weight: 800; margin-bottom: .15rem; }
+.accred-meta { display: block; font-size: .72rem; opacity: .8; margin-top: .25rem; }
+.av-wrap { position: relative; display: inline-block; flex: none; line-height: 0; }
+.av-afad { position: absolute; right: -6px; bottom: -6px; width: 26px; height: 26px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
+@media (max-width: 700px) { .accred { width: 100%; } }
+
+/* Rozet + eğitim adı */
+.badge-tiles { gap: .6rem .4rem; margin-top: .7rem; }
+.badge-tile { margin: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .25rem; }
+.badge-tile figcaption { font-size: .7rem; line-height: 1.15; font-weight: 650; color: var(--ink-2); }
+
+/* Destek alanları */
+.area-group { border: 0; padding: 0; margin: 0 0 .8rem; }
+.area-group legend { font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .4rem; }
+.area-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.area-chip { display: inline-flex; cursor: pointer; text-decoration: none; color: inherit; }
+.area-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.area-chip span { padding: .4rem .8rem; border-radius: 99px; border: 1.5px solid var(--line); background: var(--surface); font-size: .86rem; font-weight: 550; transition: all .12s; }
+.area-chip input:checked + span, .area-chip.on span { background: var(--black); color: var(--yellow); border-color: var(--black); }
+.area-chip input:checked + span::before { content: '✓ '; }
+.area-chip input:focus-visible + span { outline: 3px solid var(--yellow); }
+.area-bars { list-style: none; margin: 0; padding: 0; }
+.area-bars li { display: flex; align-items: center; gap: .5rem; border-bottom: 1px solid var(--line); }
+.area-bars li a:first-child { flex: 1; display: grid; grid-template-columns: minmax(120px, 1.2fr) 1fr 28px; gap: .6rem; align-items: center; padding: .5rem .3rem; text-decoration: none; color: inherit; }
+.area-bars li.on { background: var(--yellow-soft); }
+.ab-bar { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.ab-bar i { display: block; height: 100%; background: var(--yellow); }
+.area-bars b { text-align: right; }
+.people-list li { display: flex; gap: .6rem; align-items: center; }
+.people-list .avatar { width: 36px; height: 36px; }
+.nudge { display: grid; gap: .3rem; margin: .8rem 0 0; padding: .6rem .8rem; background: var(--yellow-soft); border-radius: 8px; font-size: .9rem; font-weight: 600; }
+
+/* Üye kartında hızlı fotoğraf */
+.photo-edit { position: relative; display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+.photo-edit label { position: relative; cursor: pointer; display: block; line-height: 0; border-radius: 50%; }
+.photo-cta { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); white-space: nowrap; line-height: 1; padding: .3rem .55rem; border-radius: 99px;
+  background: rgba(17,17,17,.82); color: var(--yellow); font-size: .72rem; font-weight: 700; opacity: .92; }
+.photo-edit label:hover .photo-cta, .photo-edit label:focus-within .photo-cta { opacity: 1; background: var(--black); }
+.photo-edit.busy label { opacity: .6; }
+.photo-remove { border: 0; background: none; color: var(--muted); font-size: .75rem; text-decoration: underline; cursor: pointer; padding: 0; }
+.ph-badges { flex-basis: 100%; border-top: 1px dashed var(--line); padding-top: .7rem; }
+.ph-badges-title { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--muted); }
+.ph-badges .badge-tiles { margin-top: .4rem; }

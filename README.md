@@ -15,10 +15,11 @@ Telefona uygulama gibi kurulabilir (PWA) ve anlık bildirim gönderebilir.
 | **Üyeler** | Kimlik, iletişim, kan grubu, ilaç/alerji, katılım tarihi, aktif/pasif, operasyonel, AFAD akreditasyonu, ilk yardım ve telsiz lisansı, fotoğraf, belgeler, sözleşme ve feragatname imzaları |
 | **Birimler** | Her üye bir birime bağlanır (Arama Kurtarma, Sağlık / İlk Yardım, Lojistik, Haberleşme, Eğitim, Sosyal Medya…), birim sorumlusu, birim başına aktif / operasyonel / müsait sayısı. Birimler serbestçe eklenip düzenlenir |
 | **Üye Rehberi** | Tüm üyeler birbirinin telefonunu ve e-postasını görür (arama, WhatsApp bağlantısı), birime göre süzülebilir |
-| **Acil Çağrı** | Tek tuşla operasyonel üyelere, tüm üyelere ya da yalnızca bir birime acil bildirim. Üyeler “Geliyorum / X dk sonra / Gelemiyorum” der, canlı pano 15 saniyede bir yenilenir. Kapatınca görev kaydına dönüşür |
-| **Müsaitlik** | Her üye durumunu bildirir (müsait, meşgul, şehir dışı, hasta, izinli) |
+| **Acil Çağrı** | Yalnızca yönetim (başkan, başkan yardımcısı, yönetim kurulu) başlatır; birim ayrımı yapılmadan tüm aktif üyelere acil bildirim gider. Üyeler “Geliyorum / X dk sonra / Gelemiyorum” der, canlı pano 15 saniyede bir yenilenir. Kapatınca görev kaydına dönüşür |
+| **Müsaitlik** | Her üye anlık durumunu (müsait, meşgul, şehir dışı, hasta, izinli) ve haftalık müsait gün/saatlerini profilinden seçer; acil çağrıda “planına göre şu an müsait” görünür |
+| **Destek Alanları** | Üyeler derneğe hangi konularda destek olabileceklerini işaretler (haberleşme, yemek dağıtımı, deprem/doğa arama kurtarma, sosyal medya, yazılım, fotoğraf, eğitim…). Yönetim, alan bazında kimlerin destek olabileceğini görür |
 | **Görev Kayıtları** | Operasyon, arama, tatbikat ve nöbetler; kim katıldı, kaç saat (yıllık gönüllü saati) |
-| **Eğitimler** | Eğitim kataloğu, geçerlilik süresi, temel eğitimler, **rozet görselleri**, yeterlilik matrisi (üye × eğitim) |
+| **Eğitimler** | Eğitim kataloğu, geçerlilik süresi, temel eğitimler, **rozetler** (adıyla birlikte gösterilir), AFAD Kentsel Arama Kurtarma akreditasyon mührü (eğitimlerden ayrı), ilk yardım ve telsiz lisansı etiketleri, yeterlilik matrisi (üye × eğitim) |
 | **Etkinlik Takvimi** | Aylık takvim, katılım bildirimi (RSVP), kontenjan, telefona ekleme (.ics). Eğitime bağlı etkinlikte katılanlara eğitim kaydı otomatik işlenir |
 | **Toplantı Yoklaması** | Haftalık toplantılarda tik usulü yoklama, kişi başı katılım istatistiği (yalnızca Sosyal Medya ekibi) |
 | **Duyurular** | Sabitlenebilir duyurular, “Okudum” onayı ve kim okudu / okumadı listesi |
@@ -36,10 +37,11 @@ Telefona uygulama gibi kurulabilir (PWA) ve anlık bildirim gönderebilir.
 | Rol | Yetki |
 |---|---|
 | **Sistem Yöneticisi** (`admin`) | Her şey + Sistem sayfası. Kısıtlanamaz |
-| **Sosyal Medya** | Tüm panel yönetimi (yoklama, bildirim, duyuru, roller…) |
-| **Dernek Başkanı** | Tüm bilgileri görür; acil çağrı, duyuru, görev, aidat, etkinlik |
+| **Sosyal Medya** | Acil çağrı hariç tüm panel yönetimi (yoklama, bildirim, duyuru, roller…) |
+| **Dernek Başkanı** / **Başkan Yardımcısı** | Tüm bilgileri görür; **acil çağrı başlatır**, duyuru, görev, aidat, etkinlik |
+| **Yönetim Kurulu** | Üyeleri görür, **acil çağrı başlatır**, duyuru ve etkinlik |
 | **Eğitim Birimi** | Üye bilgileri, eğitimler, belgeler, Excel aktarımı; üyelere giriş bilgisi tanımlar |
-| **Lojistik** | Malzeme, araç, acil çağrı, görev kayıtları |
+| **Lojistik** | Malzeme, araç, görev kayıtları |
 | *(rolsüz üye)* | Kendi profili, rehber, takvim, duyurular, acil çağrı yanıtı |
 
 Roller ve yetkiler **Roller** sayfasından değiştirilebilir, yeni rol eklenebilir.
@@ -85,12 +87,10 @@ Depolama kovası (`gondak`) kurulumda otomatik oluşturulur.
 
 ### 3. Alan adı
 
-En kolayı alt alan adı: Vercel projesinde **Settings → Domains → `gondak.dijispark.com`** ekleyin ve
-DNS'e Vercel'in gösterdiği CNAME kaydını girin.
-
-`dijispark.com/gondak` gibi bir alt **yol** kullanılmak istenirse ana sitenin projesinde yönlendirme
-(rewrite) gerekir ve bu proje `NEXT_PUBLIC_BASE_PATH=/gondak` ile kurulmalıdır. Ana siteye
-dokunmamak için alt alan adı önerilir.
+Panel **`gondak.dijispark.com`** adresinde, kök dizinde çalışır (`/`, `/uyeler`, `/acil`, `/takvim`…).
+Vercel projesinde **Settings → Domains → `gondak.dijispark.com`** ekleyin ve DNS'e Vercel'in gösterdiği
+CNAME kaydını girin. `NEXT_PUBLIC_BASE_PATH` boş bırakılır. Ana site (dijispark.com) ayrı projede kalır ve
+bu kurulumdan etkilenmez.
 
 ### Günlük görev ve yedekler
 

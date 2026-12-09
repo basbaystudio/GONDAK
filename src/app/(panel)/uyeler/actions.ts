@@ -225,3 +225,32 @@ export async function accountAction(fd: FormData) {
   }
   to({ err: 'Bu işlem için yetkiniz yok.' });
 }
+
+/** Üye kartından hızlı fotoğraf ekleme / değiştirme / kaldırma (üye düzenleme yetkisi gerekir) */
+export async function photoAction(fd: FormData) {
+  await requirePerm('members.edit');
+  const id = Number(fd.get('id'));
+  const back2 = (q: string) => redirect(`/uyeler/${id}?${q}`);
+  const [cur] = await sql`select photo_key, system_account from members where id = ${id}`;
+  if (!cur || cur.system_account) redirect('/uyeler');
+  if (fd.get('remove')) {
+    await deleteFile(cur.photo_key);
+    await sql`update members set photo_key = null, updated_at = now() where id = ${id}`;
+    await audit('member.photo_remove', 'member', id);
+    back2('ok=' + encodeURIComponent('Fotoğraf kaldırıldı.'));
+  }
+  const photo = await readUpload(fd.get('photo'));
+  if (!photo) back2('err=' + encodeURIComponent('Bir fotoğraf seçin.'));
+  if ('error' in photo!) back2('err=' + encodeURIComponent(photo.error));
+  const p = photo as { buf: Buffer; mime: string };
+  if (!p.mime.startsWith('image/')) back2('err=' + encodeURIComponent('Fotoğraf JPG, PNG, WEBP veya HEIC olmalı.'));
+  let jpg: Buffer;
+  try { jpg = await sharp(p.buf).rotate().resize(600, 600, { fit: 'cover' }).jpeg({ quality: 82 }).toBuffer(); }
+  catch { back2('err=' + encodeURIComponent('Fotoğraf işlenemedi; farklı bir görsel deneyin.')); }
+  const key = `photos/m${id}-${randomUUID().slice(0, 8)}.jpg`;
+  await putFile(key, jpg!, 'image/jpeg');
+  await sql`update members set photo_key = ${key}, updated_at = now() where id = ${id}`;
+  await deleteFile(cur.photo_key);
+  await audit('member.photo', 'member', id);
+  back2('ok=' + encodeURIComponent('Fotoğraf güncellendi.'));
+}

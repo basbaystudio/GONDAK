@@ -23,6 +23,7 @@ export default async function Dashboard() {
   const [{ tcount }] = await sql`select count(*)::int as tcount from member_trainings`;
 
   const [me] = await sql`select * from members where id = ${u.id}`;
+  const [{ myAreas }] = await sql`select count(*)::int as "myAreas" from member_support_areas where member_id = ${u.id}`;
   const mine: [string, string][] = [];
   for (const [col, label] of [['afad_expiry', 'AFAD akreditasyonu'], ['first_aid_expiry', 'İlk yardım belgesi'], ['radio_expiry', 'Telsiz belgesi']] as const)
     if (me[col] && me[col] <= limit) mine.push([label, me[col]]);
@@ -71,6 +72,12 @@ export default async function Dashboard() {
         <Card title="Durumum">
           <p className="muted small">Acil çağrılarda müsait üyeler öne çıkar. Şu anki durumunuz: <b>{AVAILABILITY[me.availability] ?? me.availability}</b>{me.availability_until ? ` (${fmtDate(me.availability_until)} tarihine kadar)` : ''}</p>
           <AvailabilityPicker current={me.availability} />
+          {(!Object.keys(me.weekly_availability ?? {}).length || !myAreas) && (
+            <p className="nudge">
+              {!Object.keys(me.weekly_availability ?? {}).length && <Link href="/profil#musaitlik">🗓 Müsait olduğunuz gün ve saatleri seçin</Link>}
+              {!myAreas && <Link href="/profil#destek">🤝 Derneğe hangi konularda destek olabileceğinizi işaretleyin</Link>}
+            </p>
+          )}
         </Card>
       )}
 

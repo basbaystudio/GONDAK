@@ -30,17 +30,36 @@ export async function installAction(fd: FormData) {
     if (!c) for (const r of DEFAULT_ROLES) await tx`insert into roles (name, description, permissions, is_system) values (${r.name}, ${r.description}, ${tx.json(r.perms)}, ${!!r.system})`;
     const [{ t }] = await tx`select count(*)::int as t from trainings`;
     if (!t) {
-      const list: [string, string, number | null, boolean][] = [
-        ['Temel Arama Kurtarma', 'Arama Kurtarma', null, true], ['Enkaz Arama Kurtarma', 'Arama Kurtarma', null, true],
-        ['Halat Teknikleri', 'Teknik Kurtarma', null, false], ['Su Üstü Kurtarma', 'Teknik Kurtarma', null, false],
-        ['Temel İlk Yardım', 'Sağlık', 36, true], ['Afet Bilinci', 'Genel', null, true], ['Telsiz Haberleşme', 'Haberleşme', null, false],
-        ['Yangın Eğitimi', 'Genel', null, false], ['KBRN Farkındalık', 'Genel', null, false], ['Doğa Arama Kurtarma', 'Arama Kurtarma', null, false],
+      // Son alan: public/rozetler altındaki hazır rozet görseli
+      const list: [string, string, number | null, boolean, string | null][] = [
+        ['Temel Arama Kurtarma', 'Arama Kurtarma', null, true, null],
+        ['Kentsel Arama Kurtarma', 'Arama Kurtarma', null, true, 'kentsel-arama-kurtarma'],
+        ['Doğada Arama Kurtarma', 'Arama Kurtarma', null, false, 'dogada-arama-kurtarma'],
+        ['Su Üstü ve Su Altı Arama Kurtarma', 'Teknik Kurtarma', null, false, 'su-arama-kurtarma'],
+        ['İple Erişim', 'Teknik Kurtarma', null, false, 'iple-erisim'],
+        ['Telsiz ve İletişim', 'Haberleşme', null, false, 'telsiz-iletisim'],
+        ['Lojistik ve Envanter', 'Lojistik', null, false, 'lojistik-envanter'],
+        ['Temel İlk Yardım', 'Sağlık', 36, true, null], ['Afet Bilinci', 'Genel', null, true, null],
+        ['Yangın Eğitimi', 'Genel', null, false, null], ['KBRN Farkındalık', 'Genel', null, false, null],
       ];
-      for (const [n, cat, v, core] of list) await tx`insert into trainings (name, category, validity_months, is_core) values (${n}, ${cat}, ${v}, ${core})`;
+      for (const [n, cat, v, core, badge] of list)
+        await tx`insert into trainings (name, category, validity_months, is_core, badge_key) values (${n}, ${cat}, ${v}, ${core}, ${badge ? `rozetler/${badge}.png` : null})`;
     }
     const [{ un }] = await tx`select count(*)::int as un from units`;
     if (!un) for (const [i, n] of ['Arama Kurtarma', 'Sağlık / İlk Yardım', 'Lojistik', 'Haberleşme', 'Eğitim', 'Sosyal Medya ve Tanıtım'].entries())
       await tx`insert into units (name, sort) values (${n}, ${i})`;
+    const [{ sa }] = await tx`select count(*)::int as sa from support_areas`;
+    if (!sa) {
+      const areas: [string, string][] = [
+        ['Deprem / enkaz arama kurtarma', 'Saha'], ['Doğada arama kurtarma', 'Saha'], ['Su / sel kurtarma', 'Saha'], ['İlk yardım ve sağlık', 'Saha'],
+        ['Haberleşme / telsiz', 'Saha'], ['Sahada yemek dağıtımı', 'Saha'], ['Lojistik ve taşıma', 'Saha'], ['Araç kullanımı', 'Saha'],
+        ['Çadır / kamp kurulumu', 'Saha'], ['Psikososyal destek', 'Saha'],
+        ['Sosyal medya', 'Destek'], ['Fotoğraf / video çekimi', 'Destek'], ['Grafik tasarım', 'Destek'], ['Yazılım / bilişim', 'Destek'],
+        ['Eğitim verme', 'Destek'], ['Halkla ilişkiler / basın', 'Destek'], ['Muhasebe / evrak işleri', 'Destek'], ['Bağış ve sponsorluk', 'Destek'],
+        ['Tercümanlık / yabancı dil', 'Destek'],
+      ];
+      for (const [i, [n, c]] of areas.entries()) await tx`insert into support_areas (name, category, sort) values (${n}, ${c}, ${i})`;
+    }
     const [{ a }] = await tx`select count(*)::int as a from agreements`;
     if (!a) for (const [title, kind] of [['Gönüllü Üyelik Sözleşmesi', 'sozlesme'], ['Sorumluluk Feragatnamesi', 'feragatname'], ['KVKK Aydınlatma ve Açık Rıza Metni', 'sozlesme']])
       await tx`insert into agreements (title, kind, version) values (${title}, ${kind}, '1')`;
