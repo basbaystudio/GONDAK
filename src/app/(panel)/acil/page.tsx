@@ -17,7 +17,9 @@ export default async function CalloutsPage() {
   const [{ ready }] = await sql`select count(*)::int as ready from members where status = 'aktif' and is_operational and not system_account and availability = 'musait'`;
   return (
     <>
-      <PageHead title="Acil Çağrı" sub={`Olay olduğunda tüm üyelere telefon bildirimi gönderilir. Şu an müsait operasyonel üye: ${ready}`} />
+      <PageHead title="Acil Çağrı" sub={`Olay olduğunda tüm üyelere telefon bildirimi gönderilir. Şu an müsait operasyonel üye: ${ready}`}>
+        {(has(u, 'members.view') || has(u, 'operations.manage')) && <a className="btn" href={`/api/export/gorevler?yil=${today().slice(0, 4)}`}>📊 Katılım sayıları (Excel)</a>}
+      </PageHead>
       {has(u, 'callout.send') && (
         <Card title="🚨 Yeni acil çağrı" className="card-alert">
           <form action={createCalloutAction} className="form form-grid">

@@ -33,9 +33,18 @@ export async function vehicleLogAction(fd: FormData) {
   const id = Number(fd.get('id'));
   const kind = ['kullanim', 'yakit', 'bakim', 'muayene', 'ariza', 'diger'].includes(String(fd.get('kind'))) ? String(fd.get('kind')) : 'diger';
   const km = n(fd.get('km'));
-  const cost = String(fd.get('cost') ?? '').replace(',', '.');
-  await sql`insert into vehicle_log (vehicle_id, log_date, kind, km, cost, note, actor_id) values (${id}, ${cleanDate(fd.get('log_date')) || today()}, ${kind}, ${km},
-    ${cost && !isNaN(Number(cost)) ? Number(cost) : null}, ${String(fd.get('note') ?? '').slice(0, 300) || null}, ${u.id})`;
+  // "1.250,50" veya "45,5" veya "45.5" → sayı
+  const dec = (v: FormDataEntryValue | null) => {
+    let t = String(v ?? '').trim().replace(/\s/g, '');
+    if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+    return t && !isNaN(Number(t)) && Number(t) >= 0 ? Number(t) : null;
+  };
+  const cost = dec(fd.get('cost'));
+  const liters = kind === 'yakit' ? dec(fd.get('liters')) : null;
+  if ((cost ?? 0) > 9999999) redirect(`/araclar/${id}?err=` + enc('Tutar çok büyük.'));
+  if (liters !== null && liters > 99999) redirect(`/araclar/${id}?err=` + enc('Litre değeri çok büyük.'));
+  await sql`insert into vehicle_log (vehicle_id, log_date, kind, km, cost, liters, note, actor_id) values (${id}, ${cleanDate(fd.get('log_date')) || today()}, ${kind}, ${km},
+    ${cost}, ${liters}, ${String(fd.get('note') ?? '').slice(0, 300) || null}, ${u.id})`;
   if (km) await sql`update vehicles set km = greatest(coalesce(km, 0), ${km}), updated_at = now() where id = ${id}`;
   redirect(`/araclar/${id}?ok=` + enc('Kayıt eklendi.'));
 }

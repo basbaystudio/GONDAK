@@ -26,6 +26,7 @@ export default async function OperationsPage({ searchParams }: { searchParams: P
         <Link className="btn btn-ghost" href={`/gorevler?yil=${year - 1}`}>‹ {year - 1}</Link>
         {year < Number(today().slice(0, 4)) && <Link className="btn btn-ghost" href={`/gorevler?yil=${year + 1}`}>{year + 1} ›</Link>}
         {has(u, 'operations.manage') && <Link className="btn btn-primary" href="/gorevler?yeni=1#op-form">➕ Görev ekle</Link>}
+        <a className="btn" href={`/api/export/gorevler?yil=${year}`}>📊 Excel ({year})</a>
       </PageHead>
       {sp.yeni && has(u, 'operations.manage') && <OperationForm op={null} />}
       <div className="grid-2">

@@ -18,10 +18,12 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
   if (!v) notFound();
   const log = await sql`select l.*, m.first_name, m.last_name from vehicle_log l left join members m on m.id = l.actor_id where vehicle_id = ${id} order by log_date desc, id desc limit 100`;
   const cost = log.reduce((s, l) => s + (l.cost ?? 0), 0);
+  const liters = log.reduce((s, l) => s + (l.liters ?? 0), 0);
   return (
     <>
       <PageHead title={v.plate} sub={`${v.name ?? ''}${v.model_year ? ` (${v.model_year})` : ''} · ${VEHICLE_STATUS[v.status]}`}>
         <Link className="btn" href={`/araclar/${id}?duzenle=1#vehicle-form`}>✏️ Düzenle</Link>
+        <a className="btn" href={`/api/export/yakit?arac=${id}`}>📊 Yakıt listesi (Excel)</a>
         <Link className="btn btn-ghost" href="/araclar">Araçlar</Link>
       </PageHead>
       {(await searchParams).duzenle && <VehicleForm v={v} />}
@@ -42,16 +44,17 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
             <label>Tarih<input type="date" name="log_date" defaultValue={today()} /></label>
             <label>Tür<select name="kind">{Object.entries(VLOG_KINDS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
             <label>Km<input type="number" name="km" min={0} /></label>
+            <label>Litre (yakıt alımında)<input name="liters" inputMode="decimal" placeholder="Örn. 45,5" /></label>
             <label>Tutar (₺)<input name="cost" inputMode="decimal" /></label>
             <label className="span-2">Not<input name="note" maxLength={300} /></label>
             <Submit>Ekle</Submit>
           </form>
         </Card>
       </div>
-      <Card title="Araç geçmişi" actions={<span className="muted small">Toplam gider: {cost.toLocaleString('tr-TR')} ₺</span>}>
+      <Card title="Araç geçmişi" actions={<span className="muted small">Toplam gider: {cost.toLocaleString('tr-TR')} ₺{liters ? ` · Toplam yakıt: ${liters.toLocaleString('tr-TR')} L` : ''}</span>}>
         <div className="table-wrap"><table className="table">
-          <thead><tr><th>Tarih</th><th>Tür</th><th>Km</th><th>Tutar</th><th>Not</th><th>Giren</th></tr></thead>
-          <tbody>{log.map((l) => <tr key={l.id}><td>{fmtDate(l.log_date)}</td><td>{VLOG_KINDS[l.kind]}</td><td>{l.km?.toLocaleString('tr-TR')}</td><td>{l.cost != null ? l.cost.toLocaleString('tr-TR') + ' ₺' : ''}</td><td>{l.note}</td><td className="muted small">{l.first_name} {l.last_name}</td></tr>)}</tbody>
+          <thead><tr><th>Tarih</th><th>Tür</th><th>Km</th><th>Litre</th><th>Tutar</th><th>Not</th><th>Giren</th></tr></thead>
+          <tbody>{log.map((l) => <tr key={l.id}><td>{fmtDate(l.log_date)}</td><td>{VLOG_KINDS[l.kind]}</td><td>{l.km?.toLocaleString('tr-TR')}</td><td>{l.liters != null ? l.liters.toLocaleString('tr-TR') + ' L' : ''}</td><td>{l.cost != null ? l.cost.toLocaleString('tr-TR') + ' ₺' : ''}</td><td>{l.note}</td><td className="muted small">{l.first_name} {l.last_name}</td></tr>)}</tbody>
         </table></div>
         <hr />
         <form action={deleteVehicleAction}><Hidden id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Araç ve tüm geçmişi silinsin mi?">Aracı sil</Submit></form>

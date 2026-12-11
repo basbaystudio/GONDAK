@@ -28,7 +28,9 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
     order by came desc, m.first_name`;
   return (
     <>
-      <PageHead title="Toplantı Yoklaması" sub="Haftalık toplantılarda kimin geldiğini işaretleyin. Bu sayfayı sadece yetkililer görür." />
+      <PageHead title="Toplantı Yoklaması" sub="Haftalık toplantılarda kimin geldiğini işaretleyin. Bu sayfayı sadece yetkililer görür.">
+        <a className="btn btn-primary" href={`/api/export/yoklama?period=${period}`}>📊 Excel indir</a>
+      </PageHead>
       <Card title="Yeni yoklama başlat">
         <form action={createMeetingAction} className="form form-inline">
           <label>Tarih<input type="date" name="meeting_date" required defaultValue={today()} /></label>

@@ -312,6 +312,7 @@ create table if not exists vehicle_log (
   actor_id int references members(id) on delete set null,
   created_at timestamptz not null default now()
 );
+alter table vehicle_log add column if not exists liters numeric(8,2);
 
 create table if not exists dues_years (
   year int primary key,
