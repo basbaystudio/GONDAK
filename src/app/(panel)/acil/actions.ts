@@ -36,6 +36,7 @@ export async function respondAction(fd: FormData) {
   const [c] = await sql`select status from callouts where id = ${id}`;
   if (!c) redirect('/acil');
   if (c.status !== 'acik') redirect(`/acil/${id}?err=` + enc('Bu çağrı kapatılmış.'));
+  if (u.system_account) redirect(`/acil/${id}?err=` + enc('Yönetici (admin) hesabı üye değildir, yanıt veremez. Yanıt vermek için kendi üye hesabınızla giriş yapın.'));
   const response = ['geliyor', 'gecikmeli', 'gelemiyor'].includes(String(fd.get('response'))) ? String(fd.get('response')) : 'gelemiyor';
   const eta = response === 'gecikmeli' ? Math.min(600, Math.max(1, Number(fd.get('eta')) || 30)) : null;
   const note = String(fd.get('note') ?? '').slice(0, 200) || null;

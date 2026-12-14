@@ -17,7 +17,7 @@ export async function GET(req: Request) {
       join members m on m.id = om.member_id where o.start_at >= ${from} and o.start_at < ${to} order by o.start_at, m.first_name, m.last_name`,
     sql`select c.*, count(r.*) filter (where r.response = 'geliyor')::int as go, count(r.*) filter (where r.response = 'gecikmeli')::int as late,
         count(r.*) filter (where r.response = 'gelemiyor')::int as no
-      from callouts c left join callout_responses r on r.callout_id = c.id
+      from callouts c left join callout_responses r on r.callout_id = c.id and r.member_id in (select id from members where not system_account)
       where c.created_at >= ${from}::timestamptz and c.created_at < ${to}::timestamptz group by c.id order by c.created_at`,
   ]);
 

@@ -24,7 +24,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   if (!state.enabled && !u.isAdmin) return <ClosedScreen message={state.message} loggedIn />;
 
   // Yanıt bekleyen açık acil çağrılar
-  const openCallouts = await sql`
+  const openCallouts = u.system_account ? [] : await sql`
     select c.id, c.title, c.meet_point, c.meet_at from callouts c
     where c.status = 'acik'
       and (c.audience = 'all' or (c.audience = 'operational' and exists (select 1 from members m where m.id = ${u.id} and m.is_operational))

@@ -13,7 +13,7 @@ export default async function CalloutsPage() {
   const rows = await sql`select c.*,
       count(r.*) filter (where r.response = 'geliyor')::int as go, count(r.*) filter (where r.response = 'gecikmeli')::int as late,
       count(r.*) filter (where r.response = 'gelemiyor')::int as no, max(case when r.member_id = ${u.id} then r.response end) as mine
-    from callouts c left join callout_responses r on r.callout_id = c.id group by c.id order by c.status = 'acik' desc, c.created_at desc limit 40`;
+    from callouts c left join callout_responses r on r.callout_id = c.id and r.member_id in (select id from members where not system_account) group by c.id order by c.status = 'acik' desc, c.created_at desc limit 40`;
   const [{ ready }] = await sql`select count(*)::int as ready from members where status = 'aktif' and is_operational and not system_account and availability = 'musait'`;
   return (
     <>
@@ -41,7 +41,7 @@ export default async function CalloutsPage() {
           <tbody>{rows.map((c) => (
             <tr key={c.id}><td><Link href={`/acil/${c.id}`}><b>{c.title}</b></Link><br /><span className="muted small">{fmtDateTime(c.created_at)}{c.location ? ' · ' + c.location : ''}</span></td>
               <td>{c.status === 'acik' ? <span className="badge badge-red live">AÇIK</span> : <span className="badge badge-gray">Kapalı</span>}</td>
-              <td>{c.go}</td><td>{c.late}</td><td>{c.no}</td><td>{c.mine ? RESP[c.mine] : c.status === 'acik' ? <Link className="btn btn-sm btn-primary" href={`/acil/${c.id}`}>🚨 Yanıtla</Link> : '—'}</td></tr>
+              <td>{c.go}</td><td>{c.late}</td><td>{c.no}</td><td>{c.mine ? RESP[c.mine] : c.status === 'acik' && !u.system_account ? <Link className="btn btn-sm btn-primary" href={`/acil/${c.id}`}>🚨 Yanıtla</Link> : '—'}</td></tr>
           ))}</tbody>
         </table></div>
       </Card>

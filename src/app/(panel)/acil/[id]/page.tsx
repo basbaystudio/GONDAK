@@ -45,7 +45,9 @@ export default async function CalloutPage({ params }: { params: Promise<{ id: st
           {c.message && <p className="ann-body">{c.message}</p>}
         </Card>
         <Card title="Yanıtınız">
-          {open ? (
+          {open && u.system_account ? (
+            <p className="small"><b>Şu an yönetici (admin) hesabıyla girdiniz.</b> Bu hesap bir üye değildir, bu yüzden çağrıya yanıt veremez. Yanıt vermek için <b>kendi üye hesabınızla</b> giriş yapın.</p>
+          ) : open ? (
             <>
               {mine?.response && <p>Şu anki yanıtınız: <b>{mine.response === 'geliyor' ? 'Geliyorum' : mine.response === 'gecikmeli' ? `${mine.eta_minutes} dk gecikmeli` : 'Gelemiyorum'}</b> — değiştirebilirsiniz.</p>}
               <div className="respond">
