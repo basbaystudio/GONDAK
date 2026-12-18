@@ -7,26 +7,24 @@ import { Card, PageHead, Hidden, ExpiryBadge, Kv } from '@/components/ui';
 import { Submit } from '@/components/client';
 import { vehicleLogAction, deleteVehicleAction } from '../actions';
 import { VEHICLE_STATUS, VLOG_KINDS } from '../status';
-import { VehicleForm } from '../form';
 
 export const metadata = { title: 'Araç' };
 
-export default async function VehiclePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ duzenle?: string }> }) {
+export default async function VehiclePage({ params }: { params: Promise<{ id: string }> }) {
   await requirePerm('vehicles.manage');
   const id = Number((await params).id) || 0;
   const [v] = await sql`select * from vehicles where id = ${id}`;
   if (!v) notFound();
-  const log = await sql`select l.*, m.first_name, m.last_name from vehicle_log l left join members m on m.id = l.actor_id where vehicle_id = ${id} order by log_date desc, id desc limit 100`;
+  const log = await sql`select l.*, m.first_name, m.last_name from vehicle_log l left join members m on m.id = l.actor_id where vehicle_id = ${id} order by log_date desc, id desc limit 200`;
   const cost = log.reduce((s, l) => s + (l.cost ?? 0), 0);
   const liters = log.reduce((s, l) => s + (l.liters ?? 0), 0);
   return (
     <>
       <PageHead title={v.plate} sub={`${v.name ?? ''}${v.model_year ? ` (${v.model_year})` : ''} · ${VEHICLE_STATUS[v.status]}`}>
-        <Link className="btn" href={`/araclar/${id}?duzenle=1#vehicle-form`}>✏️ Düzenle</Link>
+        <Link className="btn btn-primary" href={`/araclar/${id}/duzenle`}>✏️ Araç bilgilerini düzenle</Link>
         <a className="btn" href={`/api/export/yakit?arac=${id}`}>📊 Yakıt listesi (Excel)</a>
         <Link className="btn btn-ghost" href="/araclar">Araçlar</Link>
       </PageHead>
-      {(await searchParams).duzenle && <VehicleForm v={v} />}
       <div className="grid-2">
         <Card title="Bilgiler">
           <dl className="kv">
@@ -53,8 +51,8 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
       </div>
       <Card title="Araç geçmişi" actions={<span className="muted small">Toplam gider: {cost.toLocaleString('tr-TR')} ₺{liters ? ` · Toplam yakıt: ${liters.toLocaleString('tr-TR')} L` : ''}</span>}>
         <div className="table-wrap"><table className="table">
-          <thead><tr><th>Tarih</th><th>Tür</th><th>Km</th><th>Litre</th><th>Tutar</th><th>Not</th><th>Giren</th></tr></thead>
-          <tbody>{log.map((l) => <tr key={l.id}><td>{fmtDate(l.log_date)}</td><td>{VLOG_KINDS[l.kind]}</td><td>{l.km?.toLocaleString('tr-TR')}</td><td>{l.liters != null ? l.liters.toLocaleString('tr-TR') + ' L' : ''}</td><td>{l.cost != null ? l.cost.toLocaleString('tr-TR') + ' ₺' : ''}</td><td>{l.note}</td><td className="muted small">{l.first_name} {l.last_name}</td></tr>)}</tbody>
+          <thead><tr><th>Tarih</th><th>Tür</th><th>Km</th><th>Litre</th><th>Tutar</th><th>Not</th><th>Kaydeden</th><th></th></tr></thead>
+          <tbody>{log.map((l) => <tr key={l.id}><td>{fmtDate(l.log_date)}</td><td>{VLOG_KINDS[l.kind]}</td><td>{l.km?.toLocaleString('tr-TR')}</td><td>{l.liters != null ? l.liters.toLocaleString('tr-TR') + ' L' : ''}</td><td>{l.cost != null ? l.cost.toLocaleString('tr-TR') + ' ₺' : ''}</td><td>{l.note}</td><td className="small">{l.first_name ? `${l.first_name} ${l.last_name}` : '—'}{l.edited_at && <span className="muted"> (düzenlendi)</span>}</td><td><Link className="btn btn-sm" href={`/araclar/kayit/${l.id}`}>✏️ Düzenle / Sil</Link></td></tr>)}</tbody>
         </table></div>
         <hr />
         <form action={deleteVehicleAction}><Hidden id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Araç ve tüm geçmişi silinsin mi?">Aracı sil</Submit></form>

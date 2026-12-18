@@ -313,6 +313,8 @@ create table if not exists vehicle_log (
   created_at timestamptz not null default now()
 );
 alter table vehicle_log add column if not exists liters numeric(8,2);
+alter table vehicle_log add column if not exists edited_by int references members(id) on delete set null;
+alter table vehicle_log add column if not exists edited_at timestamptz;
 
 create table if not exists dues_years (
   year int primary key,

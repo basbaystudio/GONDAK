@@ -15,7 +15,7 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
   const year = Math.min(Number(sp.yil) || thisYear, thisYear);
   const [rows, fuel] = await Promise.all([
     sql`select * from vehicles order by status = 'pasif', plate`,
-    sql`select l.*, v.plate from vehicle_log l join vehicles v on v.id = l.vehicle_id
+    sql`select l.*, v.plate, m.first_name, m.last_name from vehicle_log l join vehicles v on v.id = l.vehicle_id left join members m on m.id = l.actor_id
       where l.kind = 'yakit' and l.log_date >= ${`${year}-01-01`} and l.log_date < ${`${year + 1}-01-01`} order by l.log_date desc, l.id desc`,
   ]);
   const fl = fuel.reduce((s, l) => s + (l.liters ?? 0), 0);
@@ -31,7 +31,7 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
           <thead><tr><th>Araç</th><th>Durum</th><th>Km</th><th>Muayene</th><th>Trafik sigortası</th><th>Kasko</th><th>Bakım</th></tr></thead>
           <tbody>{rows.map((v) => (
             <tr key={v.id}>
-              <td><Link href={`/araclar/${v.id}`}><b>{v.plate}</b></Link><br /><span className="muted small">{v.name}{v.model_year ? ` (${v.model_year})` : ''}</span></td>
+              <td><Link href={`/araclar/${v.id}`}><b>{v.plate}</b></Link> <Link className="small" href={`/araclar/${v.id}/duzenle`}>✏️ düzenle</Link><br /><span className="muted small">{v.name}{v.model_year ? ` (${v.model_year})` : ''}</span></td>
               <td><span className={`badge ${v.status === 'hazir' ? 'badge-green' : v.status === 'pasif' ? 'badge-gray' : 'badge-red'}`}>{VEHICLE_STATUS[v.status]}</span></td>
               <td>{v.km?.toLocaleString('tr-TR') ?? '—'}</td>
               <td><ExpiryBadge show d={v.inspection_expiry} /></td><td><ExpiryBadge show d={v.insurance_expiry} /></td><td><ExpiryBadge show d={v.kasko_expiry} /></td>
@@ -49,11 +49,12 @@ export default async function VehiclesPage({ searchParams }: { searchParams: Pro
         <p className="muted small">Yakıt alımı eklemek için aracın sayfasını açın, türü <b>Yakıt</b> seçip litre ve tutarı yazın. Toplam: <b>{fl.toLocaleString('tr-TR')} L</b> · <b>{fc.toLocaleString('tr-TR')} ₺</b></p>
         {fuel.length ? (
           <div className="table-wrap"><table className="table">
-            <thead><tr><th>Tarih</th><th>Araç</th><th>Litre</th><th>Tutar</th><th>Km</th><th>Not</th></tr></thead>
+            <thead><tr><th>Tarih</th><th>Araç</th><th>Litre</th><th>Tutar</th><th>Km</th><th>Not</th><th>Kaydeden</th><th></th></tr></thead>
             <tbody>{fuel.map((l) => (
               <tr key={l.id}><td className="nowrap">{fmtDate(l.log_date)}</td><td><Link href={`/araclar/${l.vehicle_id}`}>{l.plate}</Link></td>
                 <td>{l.liters != null ? l.liters.toLocaleString('tr-TR') + ' L' : '—'}</td><td>{l.cost != null ? l.cost.toLocaleString('tr-TR') + ' ₺' : '—'}</td>
-                <td>{l.km?.toLocaleString('tr-TR') ?? ''}</td><td className="small">{l.note}</td></tr>
+                <td>{l.km?.toLocaleString('tr-TR') ?? ''}</td><td className="small">{l.note}</td>
+                <td className="small">{l.first_name ? `${l.first_name} ${l.last_name}` : '—'}</td><td><Link className="btn btn-sm" href={`/araclar/kayit/${l.id}`}>✏️</Link></td></tr>
             ))}</tbody>
           </table></div>
         ) : <p className="muted">Bu yıl yakıt kaydı yok.</p>}
