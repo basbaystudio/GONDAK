@@ -2,6 +2,7 @@ import 'server-only';
 import { sql } from './db';
 import { pushToMembers } from './push';
 import { BASE, fmtDate, today, addDays } from './util';
+import { upcomingBirthdays } from './birthdays';
 
 /** Hatırlatma günleri: 30 gün kala, 7 gün kala ve son gün (her gün aynı bildirimi atmamak için) */
 const MARKS = [30, 7, 0];
@@ -48,5 +49,12 @@ export async function runReminders() {
   const evs = await sql`select e.id, e.title, e.start_at, e.location, e.all_day, array_agg(r.member_id) as ids from events e join event_rsvps r on r.event_id = e.id and r.status = 'katilacak'
     where e.start_at >= ${tomorrow + ' 00:00:00'} and e.start_at <= ${tomorrow + ' 23:59:59'} group by e.id`;
   for (const e of evs) sent += (await pushToMembers(e.ids, '📅 Yarın: ' + e.title, `${e.all_day ? 'Tüm gün' : 'Saat ' + e.start_at.slice(11, 16)}${e.location ? ' · ' + e.location : ''}`, `${BASE}/takvim/${e.id}`)).ok;
-  return { personal: personal.length, inventory: inv.length, vehicles: veh.length, events: evs.length, sent };
+  // Doğum günleri: üyeye kutlama, yönetim / sosyal medyaya WhatsApp ile kutlama hatırlatması
+  const bdays = (await upcomingBirthdays(0));
+  for (const b of bdays) sent += (await pushToMembers([b.id], `🎂 İyi ki doğdun ${b.first_name}!`, 'GÖNDAK ailesi olarak doğum gününü kutlarız. Nice sağlıklı ve mutlu yıllara! 💛', `${BASE}/`, { tag: 'bday' })).ok;
+  if (bdays.length) {
+    const ids = (await membersWithPerm('announcements.manage')).filter((i) => !bdays.some((b) => b.id === i));
+    sent += (await pushToMembers(ids, '🎂 Bugün doğum günü', bdays.map((b) => `${b.first_name} ${b.last_name} (${b.age} yaş)`).join(', ') + '\nWhatsApp ile kutlamak için dokunun.', `${BASE}/#dogum-gunleri`, { tag: 'bday-admin' })).ok;
+  }
+  return { personal: personal.length, inventory: inv.length, vehicles: veh.length, events: evs.length, birthdays: bdays.length, sent };
 }

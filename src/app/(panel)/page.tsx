@@ -7,6 +7,8 @@ import { AvailabilityPicker } from './profil/availability';
 import { InstallCard } from '@/components/install';
 import { InstagramCard } from '@/components/instagram';
 import { getIgPosts } from '@/lib/instagram';
+import { upcomingBirthdays, birthdayMessage } from '@/lib/birthdays';
+import { waLink } from '@/lib/invite';
 
 export const metadata = { title: 'Ana Sayfa' };
 
@@ -25,6 +27,8 @@ export default async function Dashboard() {
     from members where not system_account`;
   const [{ tcount }] = await sql`select count(*)::int as tcount from member_trainings`;
   const igPosts = await getIgPosts();
+  const bdays = has(u, 'announcements.manage') ? await upcomingBirthdays(7) : [];
+  const myBday = !u.system_account && (await upcomingBirthdays(0)).some((b) => b.id === u.id);
   const [{ toSign }] = u.system_account ? [{ toSign: 0 }] : await sql`select count(*)::int as "toSign" from agreements a where a.is_active and a.is_required
     and not exists (select 1 from member_agreements ma where ma.member_id = ${u.id} and ma.agreement_id = a.id)`;
 
@@ -65,6 +69,24 @@ export default async function Dashboard() {
     <>
       <PageHead title={isSys ? 'Yönetim paneli' : `Merhaba, ${u.first_name}`} sub={`GÖNDAK üye durumu · ${fmtDate(today())}`} />
       <InstallCard />
+      {myBday && <div className="alert alert-success bday-me">🎂 <b>İyi ki doğdun {u.first_name}!</b> GÖNDAK ailesi olarak doğum gününü kutlarız. 💛</div>}
+      {bdays.length > 0 && (
+        <Card title="🎂 Doğum günleri" id="dogum-gunleri">
+          <ul className="list">{bdays.map((b) => {
+            const msg = birthdayMessage(b.first_name);
+            return (
+              <li key={b.id + '-' + b.inDays} className="bday-row">
+                <span><MemberLink m={b} /> <span className="muted small">· {b.age} yaş · {b.inDays === 0 ? <b className="badge badge-yellow">Bugün</b> : b.inDays === 1 ? 'yarın' : fmtDate(addDays(today(), b.inDays))}</span></span>
+                {b.inDays === 0 && <span className="bday-actions">
+                  {b.phone ? <a className="btn btn-sm btn-wa" href={waLink(b.phone, msg)} target="_blank" rel="noopener noreferrer">Kendisine kutla</a> : <span className="muted small">Telefon yok</span>}
+                  <a className="btn btn-sm" href={waLink(null, msg.replace('İyi ki doğdun ' + b.first_name + '!', `Bugün ${b.first_name} ${b.last_name} arkadaşımızın doğum günü! İyi ki doğdun ${b.first_name}!`))} target="_blank" rel="noopener noreferrer">👥 Gruba gönder</a>
+                </span>}
+              </li>
+            );
+          })}</ul>
+          <p className="muted small">Doğum günü gelince kutlama butonları çıkar. Butona basınca WhatsApp hazır mesajla açılır; göndermeden önce değiştirebilirsiniz. Üyenin kendisine sabah 09:00'da uygulama bildirimi de gider.</p>
+        </Card>
+      )}
       {toSign > 0 && (
         <div className="alert alert-info"><b>📝 İmzalamanız gereken {toSign} belge var.</b> <Link className="btn btn-sm btn-primary" href="/profil#belgeler">Oku ve imzala</Link></div>
       )}

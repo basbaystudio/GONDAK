@@ -709,3 +709,7 @@ html.splash-on .splash-line ~ .splash-brand { top: calc(28vh + 205px); }
 @media (prefers-reduced-motion: reduce) {
   .splash-line, .splash-rescuer, .splash-brand img, .splash-brand strong, .splash-brand span { animation-duration: .01s; animation-delay: 0s; }
 }
+
+/* Doğum günleri */
+.bday-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
+.bday-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
