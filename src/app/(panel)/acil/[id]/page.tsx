@@ -7,20 +7,23 @@ import { cleanSchedule, availableAt } from '@/lib/schedule';
 import { Card, PageHead, Hidden, Avatar, Avail } from '@/components/ui';
 import { Submit, AutoRefresh } from '@/components/client';
 import { respondAction, closeCalloutAction } from '../actions';
+import { audienceLabel, inAudience, kindOf } from '@/lib/callout';
 
 export const metadata = { title: 'Acil Çağrı' };
 
 export default async function CalloutPage({ params }: { params: Promise<{ id: string }> }) {
   const u = await requireUser();
   const id = Number((await params).id) || 0;
-  const [c] = await sql`select c.*, m.first_name, m.last_name, un.name as unit_name from callouts c left join members m on m.id = c.created_by
-    left join units un on c.audience = 'unit:' || un.id where c.id = ${id}`;
+  const [c] = await sql`select c.*, m.first_name, m.last_name from callouts c left join members m on m.id = c.created_by where c.id = ${id}`;
   if (!c) notFound();
+  const [inAud] = await sql`select 1 from members m where m.id = ${u.id} and ${inAudience(c.audience)}`;
+  if (!inAud && !has(u, 'callout.send') && !has(u, 'operations.manage')) notFound();
+  const audLabel = await audienceLabel(c.audience);
+  const k = kindOf(c.kind);
   const people = await sql`select m.id, m.first_name, m.last_name, m.photo_key, un.name as unit_name, m.weekly_availability, m.phone, m.blood_type, m.availability, m.is_operational,
       r.response, r.eta_minutes, r.note, r.updated_at
     from members m left join units un on un.id = m.unit_id left join callout_responses r on r.member_id = m.id and r.callout_id = ${id}
-    where not m.system_account and m.status = 'aktif' and (r.member_id is not null or ${c.audience} = 'all'
-      or (${c.audience} = 'operational' and m.is_operational) or ${c.audience} = 'unit:' || m.unit_id)
+    where not m.system_account and m.status = 'aktif' and (r.member_id is not null or ${inAudience(c.audience)})
     order by r.updated_at nulls last, m.first_name`;
   const mine = people.find((p) => p.id === u.id);
   const now = nowLocal();
@@ -32,20 +35,22 @@ export default async function CalloutPage({ params }: { params: Promise<{ id: st
   return (
     <>
       {open && <AutoRefresh seconds={15} />}
-      <PageHead title={<>{open && <span className="badge badge-red live">AÇIK</span>} {c.title}</>} sub={`${fmtDateTime(c.created_at)} · ${c.first_name ?? ''} ${c.last_name ?? ''} · ${c.unit_name ? `${c.unit_name} birimi` : c.audience === 'all' ? 'Tüm aktif üyeler' : 'Operasyonel üyeler'}`}>
+      <PageHead title={<>{open && <span className="badge badge-red live">AÇIK</span>} {c.title}</>} sub={`${k.icon} ${k.label} · ${fmtDateTime(c.created_at)} · ${c.first_name ?? ''} ${c.last_name ?? ''} · Gönderilen: ${audLabel}`}>
         <Link className="btn btn-ghost" href="/acil">Tüm çağrılar</Link>
       </PageHead>
       <div className="grid-2">
-        <Card title="Olay bilgisi" className="card-alert">
+        <Card title={c.kind === 'toplanti' ? 'Toplantı bilgisi' : 'Olay bilgisi'} className="card-alert">
           <dl className="kv">
-            {c.location && <><dt>Olay yeri</dt><dd>{c.location}</dd></>}
+            {c.location && <><dt>{c.kind === 'toplanti' ? 'Yer' : 'Olay yeri'}</dt><dd>{c.location}</dd></>}
             {c.meet_point && <><dt>Toplanma noktası</dt><dd><b>{c.meet_point}</b></dd></>}
             {c.meet_at && <><dt>Toplanma</dt><dd><b>{fmtDate(c.meet_at)} {c.meet_at.slice(11, 16)}</b></dd></>}
           </dl>
           {c.message && <p className="ann-body">{c.message}</p>}
         </Card>
         <Card title="Yanıtınız">
-          {open && u.system_account ? (
+          {open && !u.system_account && !inAud ? (
+            <p className="small muted">Bu çağrı <b>{audLabel}</b> grubuna gönderildi; siz bu grupta değilsiniz.</p>
+          ) : open && u.system_account ? (
             <p className="small"><b>Şu an yönetici (admin) hesabıyla girdiniz.</b> Bu hesap bir üye değildir, bu yüzden çağrıya yanıt veremez. Yanıt vermek için <b>kendi üye hesabınızla</b> giriş yapın.</p>
           ) : open ? (
             <>
@@ -93,7 +98,7 @@ export default async function CalloutPage({ params }: { params: Promise<{ id: st
         <Card title="Çağrıyı kapat">
           <form action={closeCalloutAction} className="form">
             <Hidden id={id} />
-            {has(u, 'operations.manage') && <label className="check"><input type="checkbox" name="make_op" value="1" defaultChecked /> Görev kaydı oluştur (gelenler otomatik eklenir)</label>}
+            {has(u, 'operations.manage') && <label className="check"><input type="checkbox" name="make_op" value="1" defaultChecked={c.kind !== 'toplanti'} /> Görev kaydı oluştur (gelenler otomatik eklenir)</label>}
             <Submit className="btn btn-danger" confirm="Çağrı kapatılsın mı?">Çağrıyı kapat</Submit>
           </form>
         </Card>

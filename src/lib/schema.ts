@@ -228,6 +228,7 @@ create table if not exists callouts (
   created_at timestamptz not null default now(),
   closed_at timestamptz
 );
+alter table callouts add column if not exists kind varchar(15) not null default 'olay';
 create table if not exists callout_responses (
   callout_id int not null references callouts(id) on delete cascade,
   member_id int not null references members(id) on delete cascade,

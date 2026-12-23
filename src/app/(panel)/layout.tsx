@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { requireUser, has } from '@/lib/auth';
 import { sql } from '@/lib/db';
+import { inAudience } from '@/lib/callout';
 import { getAppState } from '@/lib/settings';
 import { vapidKeys } from '@/lib/push';
 import { logoutAction } from '@/lib/actions-common';
@@ -25,10 +26,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 
   // Yanıt bekleyen açık acil çağrılar
   const openCallouts = u.system_account ? [] : await sql`
-    select c.id, c.title, c.meet_point, c.meet_at from callouts c
+    select c.id, c.title, c.kind, c.meet_point, c.meet_at from callouts c
     where c.status = 'acik'
-      and (c.audience = 'all' or (c.audience = 'operational' and exists (select 1 from members m where m.id = ${u.id} and m.is_operational))
-        or c.audience = (select 'unit:' || m.unit_id from members m where m.id = ${u.id}))
+      and exists (select 1 from members m where m.id = ${u.id} and ${inAudience(sql`c.audience`)})
       and not exists (select 1 from callout_responses r where r.callout_id = c.id and r.member_id = ${u.id})
     order by c.id desc`;
   const [{ unread }] = await sql`
@@ -103,7 +103,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           {!state.enabled && <div className="alert alert-error">Uygulama şu an <b>kapalı</b>. Yalnızca Sistem Yöneticisi erişebiliyor. <Link href="/sistem">Sistem</Link></div>}
           {openCallouts.map((c) => (
             <div key={c.id} className="callout-banner">
-              <span><span className="pulse" /><strong>ACİL ÇAĞRI: {c.title}</strong>{c.meet_point ? ` · Toplanma: ${c.meet_point}` : ''}</span>
+              <span><span className="pulse" /><strong>{c.kind === 'toplanti' ? 'ACİL TOPLANTI' : 'ACİL ÇAĞRI'}: {c.title}</strong>{c.meet_point ? ` · Toplanma: ${c.meet_point}` : ''}</span>
               <Link className="btn btn-sm" href={`/acil/${c.id}`}>🚨 Yanıt ver</Link>
             </div>
           ))}

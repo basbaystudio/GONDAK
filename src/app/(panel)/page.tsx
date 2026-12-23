@@ -65,7 +65,7 @@ export default async function Dashboard() {
         <h2 className="quick-title">Ne yapmak istiyorsunuz?</h2>
         <div className="quick-grid">
           {[
-            has(u, 'callout.send') && { href: '/acil', ico: '🚨', t: 'Acil çağrı başlat', d: 'Tüm üyelere anında bildirim', cls: 'q-red' },
+            has(u, 'callout.send') && { href: '/acil', ico: '🚨', t: 'Acil çağrı başlat', d: 'Herkese, bir birime ya da yönetime bildirim', cls: 'q-red' },
             has(u, 'members.edit') && { href: '/uyeler/yeni', ico: '➕', t: 'Yeni üye ekle', d: 'Ekledikten sonra WhatsApp ile giriş linki gönderilir' },
             has(u, 'members.view') && { href: '/uyeler', ico: '👥', t: 'Üyeleri gör / düzenle', d: 'Bilgiler, eğitimler, belgeler' },
             has(u, 'events.manage') && { href: '/takvim?yeni=1#event-form', ico: '🗓', t: 'Etkinlik ekle', d: 'Eğitim, tatbikat, toplantı' },
