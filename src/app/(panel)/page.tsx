@@ -5,6 +5,8 @@ import { today, addDays, WARN_DAYS, fmtDate, fmtDateTime, TR_MONTHS, AVAILABILIT
 import { Card, ExpiryBadge, PageHead, MemberLink } from '@/components/ui';
 import { AvailabilityPicker } from './profil/availability';
 import { InstallCard } from '@/components/install';
+import { InstagramCard } from '@/components/instagram';
+import { getIgPosts } from '@/lib/instagram';
 
 export const metadata = { title: 'Ana Sayfa' };
 
@@ -22,6 +24,9 @@ export default async function Dashboard() {
       count(*) filter (where radio)::int as radio
     from members where not system_account`;
   const [{ tcount }] = await sql`select count(*)::int as tcount from member_trainings`;
+  const igPosts = await getIgPosts();
+  const [{ toSign }] = u.system_account ? [{ toSign: 0 }] : await sql`select count(*)::int as "toSign" from agreements a where a.is_active and a.is_required
+    and not exists (select 1 from member_agreements ma where ma.member_id = ${u.id} and ma.agreement_id = a.id)`;
 
   const [me] = await sql`select * from members where id = ${u.id}`;
   const [{ myAreas }] = await sql`select count(*)::int as "myAreas" from member_support_areas where member_id = ${u.id}`;
@@ -60,6 +65,9 @@ export default async function Dashboard() {
     <>
       <PageHead title={isSys ? 'Yönetim paneli' : `Merhaba, ${u.first_name}`} sub={`GÖNDAK üye durumu · ${fmtDate(today())}`} />
       <InstallCard />
+      {toSign > 0 && (
+        <div className="alert alert-info"><b>📝 İmzalamanız gereken {toSign} belge var.</b> <Link className="btn btn-sm btn-primary" href="/profil#belgeler">Oku ve imzala</Link></div>
+      )}
 
       <section className="quick" aria-label="Hızlı işlemler">
         <h2 className="quick-title">Ne yapmak istiyorsunuz?</h2>
@@ -138,6 +146,7 @@ export default async function Dashboard() {
         </Card>
       )}
 
+      <InstagramCard posts={igPosts} canEdit={has(u, 'announcements.manage')} />
       {has(u, 'members.view') && (
         <div className="grid-2">
           <Card title="Süresi dolan / yaklaşan belgeler">

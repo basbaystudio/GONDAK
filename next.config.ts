@@ -10,6 +10,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''),
   "connect-src 'self'",
+  "frame-src https://www.instagram.com",
   "frame-ancestors 'none'",
   "form-action 'self'",
   "base-uri 'self'",

@@ -37,6 +37,7 @@ export async function installAction(fd: FormData) {
         ['Doğada Arama Kurtarma', 'Arama Kurtarma', null, false, 'dogada-arama-kurtarma'],
         ['Su Altı ve Üstü Arama Kurtarma', 'Teknik Kurtarma', null, false, 'su-arama-kurtarma'],
         ['İple Erişim', 'Teknik Kurtarma', null, false, 'iple-erisim'],
+        ['Pusula ve Navigasyon (Doğada Yön Bulma)', 'Arama Kurtarma', null, false, 'pusula-navigasyon'],
         ['Telsiz ve İletişim', 'Haberleşme', null, false, 'telsiz-iletisim'],
         ['Lojistik ve Envanter', 'Lojistik', null, false, 'lojistik-envanter'],
         ['Temel İlk Yardım', 'Sağlık', 36, true, null], ['Afet Bilinci', 'Genel', null, true, null],

@@ -6,7 +6,7 @@ import { dec } from '@/lib/crypto';
 import { audit } from '@/lib/audit';
 import { vapidKeys } from '@/lib/push';
 import { BASE, DOC_CATEGORIES, fmtDate, fmtDateTime, humanSize, today, OP_KINDS, ITEM_STATUS, AVAILABILITY } from '@/lib/util';
-import { Avatar, Card, ExpiryBadge, Kv, Avail, Hidden, Badge, AfadSeal, BadgeTile } from '@/components/ui';
+import { Avatar, Card, ExpiryBadge, Kv, Avail, Hidden, Badge, OfficialCerts, BadgeTile } from '@/components/ui';
 import { Submit, CopyButton } from '@/components/client';
 import { siteOrigin, inviteMessage, waLink, waNumber, INVITE_DAYS } from '@/lib/invite';
 import { PushToggle } from '@/components/push';
@@ -15,7 +15,7 @@ import { WeeklyAvailabilityForm } from '../../profil/weekly';
 import { PhotoEditor } from './photo';
 import { saveSupportAreasAction } from '../../profil/actions';
 import { cleanSchedule, scheduleSummary } from '@/lib/schedule';
-import { trainingAction, documentAction, agreementAction, deleteMemberAction, inviteAction } from '../actions';
+import { trainingAction, documentAction, agreementAction, deleteMemberAction, inviteAction, associationAction } from '../actions';
 
 function Lic({ has: h, no, expiry, extra }: { has: boolean; no?: string; expiry?: string; extra?: string }) {
   return (
@@ -41,10 +41,10 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
   const areas = await sql`select a.id, a.name, a.category, (ma.member_id is not null) as mine from support_areas a
     left join member_support_areas ma on ma.area_id = a.id and ma.member_id = ${id}
     where ${isSelf ? sql`a.is_active or ma.member_id is not null` : sql`ma.member_id is not null`} order by a.sort, a.name`;
-  const [trainings, docs, agreements, roles, ops, items, dues] = await Promise.all([
+  const [trainings, docs, agreements, roles, ops, items, dues, assocs] = await Promise.all([
     sql`select mt.*, t.name, t.category, t.badge_key from member_trainings mt join trainings t on t.id = mt.training_id where mt.member_id = ${id} order by mt.completed_date desc nulls last`,
     docsOk ? sql`select * from documents where member_id = ${id} order by created_at desc` : Promise.resolve([] as any[]),
-    sql`select a.*, ma.id as ma_id, ma.signed_date, ma.document_id from agreements a
+    sql`select a.*, ma.id as ma_id, ma.signed_date, ma.document_id, ma.method from agreements a
         left join member_agreements ma on ma.agreement_id = a.id and ma.member_id = ${id}
         where a.is_active or ma.id is not null order by a.kind, a.title`,
     sql`select r.name from roles r join member_roles mr on mr.role_id = r.id where mr.member_id = ${id}`,
@@ -52,9 +52,10 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
     sql`select * from inventory_items where assigned_to = ${id} order by name`,
     sql`select y.year, y.amount, coalesce(sum(p.amount), 0)::numeric as paid from dues_years y
         left join dues_payments p on p.year = y.year and p.member_id = ${id} group by y.year, y.amount order by y.year desc limit 3`,
+    sql`select * from member_associations where member_id = ${id} order by is_current desc, id desc`,
   ]);
   const opHours = ops.reduce((a, o) => a + Number(o.hours || 0), 0);
-  const catalog = has(u, 'trainings.manage') ? await sql`select id, name, validity_months from trainings where is_active order by name` : [];
+  const catalog = has(u, 'trainings.manage') ? await sql`select id, name, validity_months, badge_key from trainings where is_active order by name` : [];
   const unsigned = agreements.filter((a) => !a.ma_id && a.is_active);
   let att: any = null;
   if (has(u, 'attendance.manage')) {
@@ -111,16 +112,7 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
             <Avail v={m.availability} />
             {roles.map((r) => <span key={r.name} className="chip">{r.name}</span>)}
           </div>
-          {(m.first_aid || m.radio) && (
-            <div className="lic-row">
-              {m.first_aid && <span className={`lic-pill ${m.first_aid_expiry && m.first_aid_expiry < today() ? 'lic-exp' : ''}`} title={m.first_aid_expiry ? `Bitiş ${fmtDate(m.first_aid_expiry)}` : undefined}>
-                <span className="lic-ico">✚</span> İlk Yardım Lisansı{m.first_aid_expiry && m.first_aid_expiry < today() ? ' · süresi doldu' : ''}</span>}
-              {m.radio && <span className={`lic-pill ${m.radio_expiry && m.radio_expiry < today() ? 'lic-exp' : ''}`} title={m.radio_expiry ? `Bitiş ${fmtDate(m.radio_expiry)}` : undefined}>
-                <span className="lic-ico">📻</span> Telsiz Lisansı{m.radio_class ? ` · ${m.radio_class}` : ''}{m.radio_callsign ? ` · ${m.radio_callsign}` : ''}{m.radio_expiry && m.radio_expiry < today() ? ' · süresi doldu' : ''}</span>}
-            </div>
-          )}
         </div>
-        <AfadSeal m={m} />
         <div className="ph-actions">
           {has(u, 'members.edit') && <Link className="btn btn-primary" href={`/uyeler/${id}/duzenle`}>✏️ Bilgileri düzenle</Link>}
           {canInvite && m.password_hash && m.status === 'aktif' && <form action={inviteAction}><Hidden id={id} /><Submit className="btn" confirm="Üyeye yeni bir giriş linki hazırlansın mı? (Şifresini unuttuysa bununla yenisini oluşturur.)">📲 Yeni giriş linki gönder</Submit></form>}
@@ -128,6 +120,7 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
           {isSelf && <Link className="btn btn-primary" href="/profil/duzenle">✏️ Bilgilerimi güncelle</Link>}
           {isSelf && <Link className="btn" href="/sifre">🔒 Şifremi değiştir</Link>}
         </div>
+        <OfficialCerts m={m} />
         {(() => {
           const bs = [...new Map(trainings.filter((t) => t.badge_key && (!t.expiry_date || t.expiry_date >= today())).map((t) => [t.training_id, t])).values()];
           return bs.length ? (
@@ -141,11 +134,12 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
 
       {isSelf && unsigned.length > 0 && (
         <Card title={`📝 İmzalamanız gereken belgeler (${unsigned.length})`} className="card-alert" id="belgeler">
-          <p className="small">Aşağıdaki belgeleri henüz imzalamadınız. Dernek binasına geldiğinizde yönetimden isteyip imzalayabilirsiniz; imzanız sisteme yönetim tarafından işlenir.</p>
+          <p className="small">Aşağıdaki belgeleri henüz imzalamadınız. Belgeye dokunun, okuyun ve parmağınızla imzalayın.</p>
           <ul className="list">{unsigned.map((a) => (
             <li key={a.id}>
-              <span><strong>{a.title}</strong> <span className="muted small">{a.kind === 'feragatname' ? 'Feragatname' : 'Sözleşme'}{a.version ? ` · v${a.version}` : ''}{a.is_required ? ' · zorunlu' : ''}</span>
+              <span><Link href={`/belge/${a.id}`}><strong>{a.title}</strong></Link> <span className="muted small">{a.kind === 'feragatname' ? 'Feragatname' : a.kind === 'kvkk' ? 'Aydınlatma metni' : 'Sözleşme'}{a.version ? ` · v${a.version}` : ''}{a.is_required ? ' · zorunlu' : ''}</span>
                 {a.description && <span className="muted small" style={{ display: 'block' }}>{a.description}</span>}</span>
+              <Link className="btn btn-sm btn-primary" href={`/belge/${a.id}`}>✍️ Oku ve imzala</Link>
             </li>
           ))}</ul>
         </Card>
@@ -233,6 +227,36 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
         </Card>
       </div>
 
+      {(() => {
+        const canAssoc = isSelf || has(u, 'members.edit');
+        if (!assocs.length && !canAssoc) return null;
+        return (
+          <Card title="🤝 Diğer / önceki dernek üyelikleri" count={assocs.length} id="dernekler">
+            {assocs.length ? (
+              <ul className="list">{assocs.map((x) => (
+                <li key={x.id}>
+                  <span><strong>{x.name}</strong>{x.is_current && <span className="badge badge-green">Hâlâ üye</span>}
+                    {(x.role || x.years) && <span className="muted small" style={{ display: 'block' }}>{[x.role, x.years].filter(Boolean).join(' · ')}</span>}</span>
+                  {canAssoc && <form action={associationAction}><Hidden action="delete" id={x.id} member_id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="Bu kayıt silinsin mi?">🗑</Submit></form>}
+                </li>
+              ))}</ul>
+            ) : <p className="muted small">Başka bir derneğe üye olduysanız ya da şu an üyeyseniz buraya ekleyebilirsiniz.</p>}
+            {canAssoc && (
+              <details className="add-box">
+                <summary className="btn btn-sm">➕ Dernek ekle</summary>
+                <form action={associationAction} className="form form-grid">
+                  <Hidden action="add" member_id={id} />
+                  <label className="span-2">Dernek / kurum adı *<input name="name" required maxLength={200} placeholder="Örn. AKUT, Kızılay, başka bir arama kurtarma derneği" /></label>
+                  <label>Görevi<input name="role" maxLength={120} placeholder="Örn. Gönüllü, ekip lideri" /></label>
+                  <label>Yıllar<input name="years" maxLength={40} placeholder="Örn. 2018–2022" /></label>
+                  <label className="check span-2"><input type="checkbox" name="is_current" value="1" /> Hâlâ üyesi</label>
+                  <Submit>💾 Ekle</Submit>
+                </form>
+              </details>
+            )}
+          </Card>
+        );
+      })()}
       <Card title="Aldığı eğitimler" count={trainings.length}>
         {trainings.length ? (
           <div className="table-wrap"><table className="table">
@@ -249,9 +273,33 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
             ))}</tbody>
           </table></div>
         ) : <p className="muted">Henüz eğitim kaydı yok.</p>}
+        {canTr && (() => {
+          const have = new Set(trainings.map((t) => t.training_id));
+          const left = catalog.filter((c) => !have.has(c.id));
+          return left.length ? (
+            <details className="add-box" open={!trainings.length}>
+              <summary className="btn btn-sm btn-primary">✅ Aldığı eğitimleri işaretle (hızlı)</summary>
+              <form action={trainingAction} className="form">
+                <Hidden action="bulk" member_id={id} />
+                <p className="muted small">Bu üyenin aldığı eğitimlere dokunup işaretleyin, sonra kaydedin. Tarih bilmiyorsanız boş bırakabilirsiniz.</p>
+                <div className="tr-pick">{left.map((c) => (
+                  <label key={c.id} className="tr-pick-item">
+                    <input type="checkbox" name="training_ids" value={c.id} />
+                    <span className="tr-pick-box">{c.badge_key ? <Badge t={c} size={44} /> : <span className="tr-pick-ico">🎓</span>}<span>{c.name}</span></span>
+                  </label>
+                ))}</div>
+                <div className="form-grid">
+                  <label>Tamamlanma tarihi (isteğe bağlı)<input type="date" name="completed_date" max={today()} /></label>
+                  <label>Veren kurum (isteğe bağlı)<input name="provider" maxLength={150} placeholder="GÖNDAK, AFAD…" /></label>
+                </div>
+                <Submit>💾 Seçilenleri kaydet</Submit>
+              </form>
+            </details>
+          ) : null;
+        })()}
         {canTr && (
           <details className="add-box">
-            <summary className="btn btn-sm">➕ Eğitim ekle</summary>
+            <summary className="btn btn-sm">➕ Ayrıntılı eğitim ekle (sertifika, saat…)</summary>
             {!catalog.length ? <p className="muted">Önce <Link href="/egitimler">eğitim kataloğuna</Link> eğitim ekleyin.</p> : (
               <form action={trainingAction} className="form form-grid">
                 <Hidden action="add" member_id={id} />
@@ -274,14 +322,15 @@ export async function MemberView({ id, self = false, davet }: { id: number; self
         {!agreements.length && <p className="muted">Tanımlı sözleşme yok.</p>}
         <ul className="list">{agreements.map((a) => (
           <li key={a.id}>
-            <span><strong>{a.title}</strong> <span className="muted small">{a.kind === 'feragatname' ? 'Feragatname' : 'Sözleşme'}{a.version ? ` · v${a.version}` : ''}</span></span>
+            <span><strong>{a.title}</strong> <span className="muted small">{a.kind === 'feragatname' ? 'Feragatname' : a.kind === 'kvkk' ? 'Aydınlatma metni' : 'Sözleşme'}{a.version ? ` · v${a.version}` : ''}</span></span>
             {a.ma_id ? (
               <span className="actions">
-                <span className="badge badge-green">İmzalandı · {fmtDate(a.signed_date)}</span>
+                <Link className="badge badge-green" href={`/belge/${a.id}${isSelf ? '' : `?uye=${id}`}`}>{a.method === 'online' ? '✍️ Online imzalandı' : 'İmzalandı'} · {fmtDate(a.signed_date)}</Link>
                 {a.document_id && docsOk && <a className="small" href={`${BASE}/api/dosya/${a.document_id}`} target="_blank">İmzalı kopya</a>}
                 {canDoc && <form action={agreementAction} className="inline-form"><Hidden action="delete" id={a.ma_id} member_id={id} /><Submit className="btn btn-sm btn-danger-ghost" confirm="İmza kaydı kaldırılsın mı?">Kaldır</Submit></form>}
               </span>
-            ) : <span className={`badge ${a.is_required ? 'badge-red' : 'badge-gray'}`}>{a.is_required ? 'İmzalanmadı (zorunlu)' : 'İmzalanmadı'}</span>}
+            ) : isSelf && a.is_active ? <Link className="btn btn-sm btn-primary" href={`/belge/${a.id}`}>✍️ Oku ve imzala</Link>
+              : <span className={`badge ${a.is_required ? 'badge-red' : 'badge-gray'}`}>{a.is_required ? 'İmzalanmadı (zorunlu)' : 'İmzalanmadı'}</span>}
           </li>
         ))}</ul>
         {canDoc && unsigned.length > 0 && (

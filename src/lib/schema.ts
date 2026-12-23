@@ -172,6 +172,26 @@ create table if not exists member_agreements (
   unique (member_id, agreement_id)
 );
 
+alter table agreements add column if not exists body text;
+alter table member_agreements add column if not exists method varchar(10) not null default 'elden';
+alter table member_agreements add column if not exists signed_at timestamptz;
+alter table member_agreements add column if not exists signed_name varchar(120);
+alter table member_agreements add column if not exists signature text;
+alter table member_agreements add column if not exists sign_ip varchar(64);
+alter table member_agreements add column if not exists sign_ua varchar(300);
+alter table member_agreements add column if not exists body_hash varchar(64);
+
+create table if not exists member_associations (
+  id serial primary key,
+  member_id int not null references members(id) on delete cascade,
+  name varchar(200) not null,
+  role varchar(120),
+  years varchar(40),
+  is_current boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists ix_massoc_member on member_associations(member_id);
+
 create table if not exists meetings (
   id serial primary key,
   title varchar(200) not null,

@@ -133,6 +133,65 @@ export function AfadSeal({ m }: { m: { afad_accredited?: boolean; afad_expiry?: 
   );
 }
 
+/** Resmi (devlet onaylı) belgeler: AFAD akreditasyonu, ilk yardım ve telsiz lisansı — eğitimlerden ayrı, yan yana */
+type OfficialM = {
+  afad_accredited?: boolean; afad_expiry?: string | null; afad_no?: string | null;
+  first_aid?: boolean; first_aid_expiry?: string | null; first_aid_no?: string | null;
+  radio?: boolean; radio_expiry?: string | null; radio_no?: string | null; radio_class?: string | null; radio_callsign?: string | null;
+};
+const expired = (d?: string | null) => !!d && (daysUntil(d) ?? 0) < 0;
+const until = (no?: string | null, exp?: string | null) =>
+  [no ? `No ${no}` : '', exp ? (expired(exp) ? `Süresi doldu (${fmtDate(exp)})` : `${fmtDate(exp)} tarihine kadar`) : ''].filter(Boolean).join(' · ');
+
+function FirstAidIcon() {
+  return (
+    <svg viewBox="0 0 84 84" width={84} height={84} aria-hidden="true">
+      <circle cx="42" cy="42" r="40" fill="#fff" stroke="#c8102e" strokeWidth="5" />
+      <path d="M33 18h18v15h15v18H51v15H33V51H18V33h15z" fill="#c8102e" />
+    </svg>
+  );
+}
+function RadioIcon() {
+  return (
+    <svg viewBox="0 0 84 84" width={84} height={84} aria-hidden="true">
+      <circle cx="42" cy="42" r="40" fill="#fff" stroke="#111" strokeWidth="5" />
+      <rect x="28" y="30" width="28" height="36" rx="5" fill="#111" />
+      <rect x="47" y="14" width="4" height="18" rx="2" fill="#111" />
+      <rect x="32" y="35" width="20" height="10" rx="2" fill="#ffd400" />
+      <circle cx="36" cy="55" r="3" fill="#fff" /><circle cx="48" cy="55" r="3" fill="#fff" />
+      <path d="M58 24a10 10 0 0 1 0 14M63 19a17 17 0 0 1 0 24" stroke="#111" strokeWidth="3" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function OfficialCerts({ m }: { m: OfficialM }) {
+  const items: { key: string; cls: string; icon: ReactNode; kicker: string; title: ReactNode; meta: string; exp: boolean }[] = [];
+  if (m.afad_accredited) items.push({ key: 'afad', cls: 'accred', kicker: 'AFAD akreditasyonu', title: <>AFAD Kentsel<br />Arama Kurtarma</>, meta: until(m.afad_no, m.afad_expiry), exp: expired(m.afad_expiry),
+    // eslint-disable-next-line @next/next/no-img-element
+    icon: <img src={`${BASE}/rozetler/afad-kentsel-arama-kurtarma.png`} alt="" width={84} height={84} /> });
+  if (m.first_aid) items.push({ key: 'fa', cls: 'accred accred-fa', kicker: 'Resmi sertifika', title: <>İlk Yardım<br />Sertifikası</>, meta: until(m.first_aid_no, m.first_aid_expiry), exp: expired(m.first_aid_expiry), icon: <FirstAidIcon /> });
+  if (m.radio) items.push({ key: 'radio', cls: 'accred accred-radio', kicker: 'Resmi lisans', title: <>Telsiz<br />Lisansı{m.radio_class ? ` · ${m.radio_class}` : ''}</>,
+    meta: [m.radio_callsign ? `Çağrı işareti ${m.radio_callsign}` : '', until(m.radio_no, m.radio_expiry)].filter(Boolean).join(' · '), exp: expired(m.radio_expiry), icon: <RadioIcon /> });
+  if (!items.length) return null;
+  return (
+    <div className="official">
+      <span className="ph-badges-title">Resmi belgeler</span>
+      <div className="official-row">
+        {items.map((x) => (
+          <div key={x.key} className={`${x.cls}${x.exp ? ' accred-exp' : ''}`}>
+            {x.icon}
+            <div>
+              <span className="accred-kicker">{x.exp ? 'Süresi doldu' : x.kicker}</span>
+              <strong>{x.title}</strong>
+              {x.meta && <span className="accred-meta">{x.meta}</span>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Liste ve rehberde fotoğrafın köşesinde küçük AFAD kalkanı */
 export function AvatarAfad({ m, cls = '' }: { m: { id: number; first_name?: string; last_name?: string; photo_key?: string | null; afad_accredited?: boolean; afad_expiry?: string | null }; cls?: string }) {
   return (

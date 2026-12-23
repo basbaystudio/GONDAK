@@ -141,6 +141,19 @@ export async function trainingAction(fd: FormData) {
     await audit('training.remove', 'member', mid);
     back(mid, { ok: 'Eğitim kaydı silindi.' });
   }
+  if (fd.get('action') === 'bulk') {
+    const ids = fd.getAll('training_ids').map(Number).filter((x) => x > 0);
+    if (!ids.length) back(mid, { err: 'Hiç eğitim seçmediniz.' });
+    const when = cleanDate(fd.get('completed_date'));
+    const prov = s(fd, 'provider', 150);
+    const rows = await sql`select t.* from trainings t where t.id in ${sql(ids)}
+      and not exists (select 1 from member_trainings mt where mt.member_id = ${mid} and mt.training_id = t.id)`;
+    for (const t of rows)
+      await sql`insert into member_trainings (member_id, training_id, completed_date, expiry_date, provider, created_by)
+        values (${mid}, ${t.id}, ${when}, ${when && t.validity_months ? addMonths(when, t.validity_months) : null}, ${prov}, ${u.id})`;
+    await audit('training.add', 'member', mid, rows.map((t) => t.name).join(', '));
+    back(mid, { ok: `${rows.length} eğitim eklendi.` });
+  }
   const [tr] = await sql`select * from trainings where id = ${Number(fd.get('training_id'))}`;
   const done = cleanDate(fd.get('completed_date'));
   if (!tr || !done) back(mid, { err: 'Eğitim ve tamamlanma tarihi zorunlu.' });
@@ -272,4 +285,24 @@ export async function photoAction(fd: FormData) {
   await deleteFile(cur.photo_key);
   await audit('member.photo', 'member', id);
   back2('ok=' + encodeURIComponent('Fotoğraf güncellendi.'));
+}
+
+/** Diğer / önceki dernek üyelikleri: üye kendisi ya da üye düzenleme yetkilisi ekler/siler */
+export async function associationAction(fd: FormData) {
+  const u = await requireUser();
+  const mid = Number(fd.get('member_id'));
+  if (mid !== u.id && !u.perms.has('members.edit')) redirect('/?err=' + encodeURIComponent('Bu işlem için yetkiniz yok.'));
+  const to = (q: Record<string, string>): never => redirect((mid === u.id ? '/profil?' : `/uyeler/${mid}?`) + new URLSearchParams(q).toString() + '#dernekler');
+  if (fd.get('action') === 'delete') {
+    await sql`delete from member_associations where id = ${Number(fd.get('id'))} and member_id = ${mid}`;
+    await audit('member.association_remove', 'member', mid);
+    to({ ok: 'Silindi.' });
+  }
+  const name = String(fd.get('name') ?? '').trim().slice(0, 200);
+  if (!name) to({ err: 'Dernek adı zorunludur.' });
+  const [{ n }] = await sql`select count(*)::int as n from member_associations where member_id = ${mid}`;
+  if (n >= 30) to({ err: 'En fazla 30 kayıt eklenebilir.' });
+  await sql`insert into member_associations (member_id, name, role, years, is_current) values (${mid}, ${name}, ${s(fd, 'role', 120)}, ${s(fd, 'years', 40)}, ${!!fd.get('is_current')})`;
+  await audit('member.association_add', 'member', mid, name);
+  to({ ok: 'Dernek üyeliği eklendi.' });
 }
