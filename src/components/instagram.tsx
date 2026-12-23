@@ -2,7 +2,7 @@ import { IG_ACCOUNT, type IgPost } from '@/lib/instagram';
 import { Card } from './ui';
 import { Submit } from './client';
 import { saveIgPostsAction } from '@/app/(panel)/instagram-actions';
-import { IgImg } from './instagram-img';
+import { IgGrid } from './instagram-img';
 
 /** Ana sayfada derneğin Instagram paylaşımları (yönetimin eklediği gönderi bağlantılarından) */
 export function InstagramCard({ posts, canEdit }: { posts: IgPost[]; canEdit: boolean }) {
@@ -11,14 +11,7 @@ export function InstagramCard({ posts, canEdit }: { posts: IgPost[]; canEdit: bo
   return (
     <Card title="📸 Derneğimizden paylaşımlar" actions={follow} id="instagram">
       {posts.length ? (
-        <div className="ig-grid">
-          {posts.slice(0, 9).map((p) => (
-            <a key={p.code} className="ig-tile" href={`https://www.instagram.com/${p.type}/${p.code}/`} target="_blank" rel="noopener noreferrer" aria-label="Instagram paylaşımını aç">
-              <IgImg code={p.code} />
-              {p.type === 'reel' && <span className="ig-reel" aria-hidden="true">▶</span>}
-            </a>
-          ))}
-        </div>
+        <IgGrid posts={posts.slice(0, 9)} sectionId="instagram" keepSection={canEdit} />
       ) : <p className="muted small">Henüz paylaşım eklenmedi.</p>}
       {canEdit && (
         <details className="add-box">

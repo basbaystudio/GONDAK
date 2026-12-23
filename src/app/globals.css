@@ -718,3 +718,4 @@ html.splash-on .splash-line ~ .splash-brand { top: calc(28vh + 205px); }
 /* Doğum günleri */
 .bday-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
 .bday-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.ig-tile[hidden] { display: none; }
