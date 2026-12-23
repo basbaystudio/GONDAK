@@ -719,3 +719,8 @@ html.splash-on .splash-line ~ .splash-brand { top: calc(28vh + 205px); }
 .bday-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
 .bday-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 .ig-tile[hidden] { display: none; }
+.ig-slot { display: flex; gap: .6rem; align-items: center; padding: .5rem 0; border-top: 1px solid var(--line); }
+.ig-slot-img { width: 64px; height: 64px; flex: none; border-radius: 8px; object-fit: cover; background: #eee; }
+.ig-slot-empty { display: flex; align-items: center; justify-content: center; color: #999; font-weight: 700; }
+.ig-slot-fields { flex: 1; min-width: 0; display: grid; gap: .35rem; }
+.ig-slot-fields input { width: 100%; min-width: 0; }

@@ -9,6 +9,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ code: s
   const code = (await params).code;
   if (!IG_CODE.test(code)) return new Response(null, { status: 404 });
   const buf = await igCover(code);
-  if (!buf) return new Response(null, { status: 404, headers: { 'Cache-Control': 'private, max-age=86400' } });
+  if (!buf) return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   return new Response(new Uint8Array(buf), { headers: { 'Content-Type': sniffMime(buf) ?? 'image/jpeg', 'Cache-Control': 'private, max-age=604800, immutable' } });
 }

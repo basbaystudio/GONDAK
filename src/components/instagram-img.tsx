@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BASE } from '@/lib/util';
 
-type P = { code: string; type: 'p' | 'reel' };
+type P = { code: string; type: 'p' | 'reel'; v?: number };
 
 /** Yalnızca kapağı gerçekten yüklenen paylaşımları gösterir. Hiçbiri yüklenmezse bölümün tamamını gizler. */
 export function IgGrid({ posts, sectionId, keepSection }: { posts: P[]; sectionId: string; keepSection: boolean }) {
@@ -28,7 +28,7 @@ export function IgGrid({ posts, sectionId, keepSection }: { posts: P[]; sectionI
         {posts.map((p) => (
           <a key={p.code} className="ig-tile" hidden={ok[p.code] !== true} href={`https://www.instagram.com/${p.type}/${p.code}/`} target="_blank" rel="noopener noreferrer" aria-label="Instagram paylaşımını aç">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${BASE}/api/ig/${p.code}`} alt="" onLoad={() => setOk((o) => ({ ...o, [p.code]: true }))} onError={() => setOk((o) => ({ ...o, [p.code]: false }))} />
+            <img src={`${BASE}/api/ig/${p.code}?v=${p.v ?? 0}`} alt="" onLoad={() => setOk((o) => ({ ...o, [p.code]: true }))} onError={() => setOk((o) => ({ ...o, [p.code]: false }))} />
             {p.type === 'reel' && <span className="ig-reel" aria-hidden="true">▶</span>}
           </a>
         ))}

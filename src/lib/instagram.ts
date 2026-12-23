@@ -3,7 +3,8 @@ import { getSetting } from './settings';
 import { getFile } from './storage';
 
 export const IG_ACCOUNT = 'gondak1999';
-export type IgPost = { code: string; type: 'p' | 'reel' };
+export const IG_MAX = 3;
+export type IgPost = { code: string; type: 'p' | 'reel'; v?: number };
 export const IG_CODE = /^[A-Za-z0-9_-]{5,40}$/;
 
 /** "https://www.instagram.com/p/ABC123/?igsh=..." → { code: 'ABC123', type: 'p' } */
@@ -13,7 +14,7 @@ export function parseIgUrl(s: string): IgPost | null {
   return { code: m[2], type: m[1] === 'p' || m[1] === 'tv' ? 'p' : 'reel' };
 }
 
-export const getIgPosts = () => getSetting<IgPost[]>('instagram_posts', []);
+export const getIgPosts = async () => (await getSetting<IgPost[]>('instagram_posts', [])).slice(0, IG_MAX);
 
 /**
  * Kapak görseli: yalnızca depoda varsa döner.
