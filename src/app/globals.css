@@ -678,11 +678,16 @@ input[type=radio] { width: 18px; height: 18px; min-height: 0; accent-color: var(
 .crop-actions { display: flex; gap: .5rem; width: 100%; }
 .crop-actions .btn { flex: 1; }
 
-/* Instagram paylaşımları */
-.ig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: .8rem; }
-.ig-frame { width: 100%; height: 560px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+/* Instagram paylaşımları: 3'lü kare ızgara */
+.ig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; border-radius: 10px; overflow: hidden; }
+.ig-tile { position: relative; display: block; text-decoration: none; aspect-ratio: 1; background: #eee; overflow: hidden; }
+.ig-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
+.ig-tile:hover img { transform: scale(1.04); }
+.ig-reel { position: absolute; top: 6px; right: 6px; color: #fff; font-size: .8rem; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.ig-fallback { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; color: #fff; font-size: 1.6rem;
+  background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }
+.ig-fallback small { font-size: .7rem; font-weight: 600; }
 .btn-ig { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); color: #fff; border: 0; }
-@media (max-width: 640px) { .ig-grid { grid-template-columns: 1fr; } .ig-frame { height: 520px; } }
 
 /* Açılış animasyonu (yalnızca ana ekrandan açılan uygulamada) — sade ve ciddi */
 .splash { display: none; }
